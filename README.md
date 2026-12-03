@@ -59,7 +59,7 @@ Near the top of the script in `crate.html`, set:
 
 A live multiplayer quiz. The host creates a session, adds image questions, and runs the game. Players join with a session code, submit answers, and follow the scores.
 
-- **Stack:** React 18, TypeScript, Vite, React Router, Tailwind CSS, and Supabase (database, realtime updates, and edge functions).
+- **Stack:** React 18, TypeScript, Vite, React Router, Tailwind CSS, and Cloudflare Workers (realtime relay between host and players).
 - **Routes:** `/` (landing), `/host/auth` (host sign-in), `/host/dashboard` (run the quiz), and `/player` (join and answer).
 
 To run locally:
