@@ -6,7 +6,17 @@ export type Question = {
   imageUrl: string
   points: number
   answer: string // host-only; never sent to players
-  category?: string // used by board mode; blank means "General"
+  category?: string // board mode: the category name
+  col?: number // board mode: column (category) index
+  row?: number // board mode: row index
+}
+
+// The board editor's state: categories across, point rows down. Cells are row-major
+// (index = row * categories.length + col); null means no question in that cell.
+export type BoardDraft = {
+  categories: string[]
+  rowPoints: number[]
+  cells: (Question | null)[]
 }
 
 export type ScoreRow = { name: string; score: number; online: boolean }
@@ -15,7 +25,7 @@ export type ScoreRow = { name: string; score: number; online: boolean }
 export type QuizStatus = 'lobby' | 'board' | 'question' | 'scores' | 'ended'
 
 // One tile on the board. index points into the quiz's question list.
-export type BoardTile = { index: number; col: number; points: number; used: boolean }
+export type BoardTile = { index: number; col: number; row: number; points: number; used: boolean }
 
 export type BoardState = { categories: string[]; tiles: BoardTile[] }
 

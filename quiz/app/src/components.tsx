@@ -1,4 +1,4 @@
-import type { BoardState } from './lib/types'
+import type { BoardState, BoardTile } from './lib/types'
 import { FormEvent, useEffect, useRef, useState } from 'react'
 import { ChatLine, ScoreRow } from './lib/types'
 
@@ -72,21 +72,21 @@ export function Chat({
 }
 
 
-// The Jeopardy-style grid: one column per category, tiles by points
+// The Jeopardy-style grid: categories across, rows of tiles down
 export function BoardGrid({ board, onPick }: { board: BoardState; onPick?: (index: number) => void }) {
-  const columns = board.categories.map((name, col) => ({
-    name,
-    tiles: board.tiles.filter((t) => t.col === col).sort((a, b) => a.points - b.points),
-  }))
-  const rows = Math.max(0, ...columns.map((c) => c.tiles.length))
+  const cols = board.categories.length
+  const rows = board.tiles.reduce((max, t) => Math.max(max, t.row + 1), 0)
+  const grid: (BoardTile | undefined)[][] = Array.from({ length: rows }, () =>
+    Array.from({ length: cols }, () => undefined as BoardTile | undefined),
+  )
+  for (const tile of board.tiles) grid[tile.row][tile.col] = tile
   return (
-    <div className="board-grid" style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(110px, 1fr))` }}>
-      {columns.map((c, ci) => (
-        <div className="bg-head" key={`h-${ci}`}>{c.name}</div>
+    <div className="board-grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(110px, 1fr))` }}>
+      {board.categories.map((name, ci) => (
+        <div className="bg-head" key={`h-${ci}`}>{name}</div>
       ))}
-      {Array.from({ length: rows }).flatMap((_, r) =>
-        columns.map((c, ci) => {
-          const tile = c.tiles[r]
+      {grid.flatMap((row, r) =>
+        row.map((tile, ci) => {
           if (!tile) return <div className="bg-tile empty" key={`e-${r}-${ci}`} />
           return (
             <button
@@ -94,7 +94,7 @@ export function BoardGrid({ board, onPick }: { board: BoardState; onPick?: (inde
               className={`bg-tile ${tile.used ? 'used' : ''}`}
               disabled={tile.used || !onPick}
               onClick={() => onPick?.(tile.index)}
-              aria-label={`${c.name} for ${tile.points} points`}
+              aria-label={`${board.categories[tile.col]} for ${tile.points} points`}
             >
               {tile.used ? '' : tile.points}
             </button>

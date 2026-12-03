@@ -10,7 +10,7 @@ const REFRESH_MS = 15000
 // via "menu": picked from Open rooms, so the room password applies.
 // via "link": a direct link or a typed code, which needs no password.
 type Creds = { code: string; name: string; password: string; via: 'menu' | 'link' }
-type Result = { correct: boolean; points: number } | null
+type Result = { correct: boolean; points: number; partial: boolean } | null
 type Phase = 'browse' | 'connecting' | 'in-room' | 'closed'
 type Tab = 'stage' | 'players' | 'chat'
 type ChatAccess = { open: boolean; reason: string; channel: ChatScope }
@@ -168,7 +168,7 @@ export function Player({ initialCode }: { initialCode: string }) {
     }
 
     if (m.type === 'result') {
-      setResult({ correct: Boolean(m.correct), points: Number(m.points ?? 0) })
+      setResult({ correct: Boolean(m.correct), points: Number(m.points ?? 0), partial: Boolean(m.partial) })
       return
     }
 
@@ -357,7 +357,7 @@ export function Player({ initialCode }: { initialCode: string }) {
 
         {result && (
           <p className={result.correct ? 'result good' : 'result bad'}>
-            {result.correct ? `Correct! +${result.points} points` : 'Not this time.'}
+            {result.partial ? `Partial credit: +${result.points} points` : result.correct ? `Correct! +${result.points} points` : 'Not this time.'}
           </p>
         )}
       </div>
