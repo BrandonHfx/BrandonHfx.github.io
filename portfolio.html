@@ -7,7 +7,7 @@
 <meta property="og:title" content="Brandon Sears | Portfolio">
 <meta property="og:description" content="Full-stack engineer: game servers, real-time web apps, and music tools.">
 <meta name="theme-color" content="#9b5cff">
-<link rel="icon" type="image/x-icon" href="profile.png">
+<link rel="icon" type="image/png" href="/brand/crate.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
@@ -81,6 +81,8 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:var(--acce
 @media(max-width:640px){.tool:hover{border-color:#6f42a8;transform:translateY(-2px);background:#171024;text-decoration:none;color:#fff}
 .tool strong{font-size:15px}
 .tool span{color:var(--muted);font-size:12.5px}
+.tool-logo{width:56px;height:56px;margin:-4px 0 2px -6px}
+.proj-logo{width:42px;height:42px;vertical-align:middle;margin:-6px 10px -6px -6px}
 @media(max-width:900px){.tools{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.tools{grid-template-columns:1fr}}
 footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
@@ -125,10 +127,10 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
   <h2 id="tools">Quick access</h2>
   <h3 class="subhead">Personal projects</h3>
   <section class="tools" aria-label="Personal projects">
-    <a class="tool" href="/crate"><strong>CRate</strong><span>Ratings dashboard and album browser</span></a>
+    <a class="tool" href="/crate"><img class="tool-logo" src="/brand/crate.png" alt="CRate logo" width="56" height="56"><strong>CRate</strong><span>Ratings dashboard and album browser</span></a>
     <a class="tool" href="/calculator"><strong>Calculator</strong><span>RPM and loot calculator</span></a>
     <a class="tool" href="/gods"><strong>God picker</strong><span>Random god for SMITE 1 and SMITE 2</span></a>
-    <a class="tool" href="/quiz"><strong>XQuizIt</strong><span>Live quiz platform</span></a>
+    <a class="tool" href="/quiz"><img class="tool-logo" src="/brand/xquizit.png" alt="XQuizIt logo" width="56" height="56"><strong>XQuizIt</strong><span>Live quiz platform</span></a>
   </section>
   <h3 class="subhead">Links</h3>
   <section class="tools" aria-label="Links to outside sites">
@@ -156,7 +158,7 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
 
     <article class="card">
       <div class="meta"><span class="pill live">Web app</span><span>Games</span></div>
-      <h3>XQuizIt</h3>
+      <h3><img class="proj-logo" src="/brand/xquizit.png" alt="" width="42" height="42">XQuizIt</h3>
       <p>Host live quiz rooms from your own browser. Write questions with optional images, share a room link, or list the room as open or password-protected, and score answers as players submit them. No accounts or database are needed.</p>
       <div class="stack"><span>React</span><span>TypeScript</span><span>Vite</span><span>WebSockets</span><span>Cloudflare Workers</span></div>
       <div class="links"><a href="/quiz">Open the quiz</a><a href="https://github.com/BrandonHfx/BrandonHfx.github.io/tree/main/quiz/app">Source</a></div>
