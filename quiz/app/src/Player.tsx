@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from 'react'
-import { Chat, PlayerList } from './components'
+import { BoardGrid, Chat, PlayerList } from './components'
 import { connect, listRooms, PublicRoom, RelayMessage } from './lib/relay'
 import { ChatLine, ChatScope, QuizState, ScoreRow } from './lib/types'
 
@@ -360,6 +360,13 @@ export function Player({ initialCode }: { initialCode: string }) {
             {result.correct ? `Correct! +${result.points} points` : 'Not this time.'}
           </p>
         )}
+      </div>
+    )
+  } else if (quiz.status === 'board') {
+    stage = (
+      <div className="stage-card">
+        <div className="stage-meta">Board · the host is picking a question</div>
+        {quiz.board && <BoardGrid board={quiz.board} />}
       </div>
     )
   } else if (quiz.status === 'scores') {

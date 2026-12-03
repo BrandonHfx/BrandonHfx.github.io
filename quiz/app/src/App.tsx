@@ -13,9 +13,8 @@ export default function App() {
     <>
       <header className="site-header">
         <nav className="site-nav" aria-label="Main">
-          <a className="brand" href="/portfolio">XQuizIt</a>
+          <span className="brand">XQuizIt</span>
           <div className="nav-links">
-            <a href="/portfolio">Portfolio</a>
             {view !== 'home' && <button className="link-button" onClick={() => setView('home')}>Quiz home</button>}
           </div>
         </nav>
