@@ -185,6 +185,12 @@ export function Player({ initialCode }: { initialCode: string }) {
       return
     }
 
+    if (m.type === 'reset') {
+      setSubmitted(false)
+      setResult(null)
+      return
+    }
+
     if (m.type === 'result') {
       setResult({ correct: Boolean(m.correct), points: Number(m.points ?? 0), partial: Boolean(m.partial) })
       return
@@ -387,6 +393,24 @@ export function Player({ initialCode }: { initialCode: string }) {
         {quiz.board && <BoardGrid board={quiz.board} />}
       </div>
     )
+  } else if (quiz.status === 'review') {
+    stage = (
+      <div className="stage-card">
+        <h2>Results</h2>
+        <p className="muted">Time to answer, and points awarded for correct answers.</p>
+        <ol className="review-list">
+          {(quiz.review ?? []).map((row, i) => (
+            <li key={row.name} className={row.name === me ? 'me' : ''}>
+              <span className="rank">{i + 1}</span>
+              <span className="pname">{row.name}</span>
+              <span className="muted">{(row.ms / 1000).toFixed(2)}s</span>
+              <strong>+{row.points}</strong>
+            </li>
+          ))}
+        </ol>
+        {(quiz.review ?? []).length === 0 && <p className="muted">No correct answers this question.</p>}
+      </div>
+    )
   } else if (quiz.status === 'scores') {
     stage = (
       <div className="stage-card">
@@ -411,7 +435,7 @@ export function Player({ initialCode }: { initialCode: string }) {
       <div className="topbar">
         <div className="top-title">
           <strong>{title}</strong>
-          <span className="pill">{quiz ? (quiz.status === 'question' ? `Question ${quiz.index + 1} of ${quiz.total}` : quiz.status) : 'Waiting'}</span>
+          <span className="pill">{quiz ? (quiz.status === 'question' ? `Question ${quiz.index + 1} of ${quiz.total}` : quiz.status === 'review' ? 'results' : quiz.status) : 'Waiting'}</span>
         </div>
         <div className="top-room">
           <span className="muted small">You are</span>

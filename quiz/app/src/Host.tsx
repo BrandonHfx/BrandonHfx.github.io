@@ -5,7 +5,7 @@ import {
   clampPoints, cleanImageUrl, downloadQuizFile, MAX_CATEGORIES, MAX_POINTS, MAX_QUESTIONS, MAX_ROWS,
   newId, parseQuizFile,
 } from './lib/quizFile'
-import { BoardDraft, BoardState, ChatLine, ChatMode, ChatScope, Question, QuizState, QuizStatus, ScoreRow } from './lib/types'
+import { BoardDraft, BoardState, ChatLine, ChatMode, ChatScope, Question, QuizState, QuizStatus, ReviewRow, ScoreRow } from './lib/types'
 
 const DRAFT_KEY = 'xquizit.draft.v4'
 const LEGACY_DRAFT_KEY = 'xquizit.draft.v3'
@@ -35,7 +35,7 @@ export type Format = 'classic' | 'board'
 
 type Draft = { title: string; format: Format; questions: Question[]; board: BoardDraft }
 type Entry = { name: string; score: number; online: boolean; socket: string }
-type Answer = { name: string; text: string; decision: null | 'correct' | 'partial' | 'wrong'; awarded: number }
+type Answer = { name: string; text: string; decision: null | 'correct' | 'partial' | 'wrong'; awarded: number; ms: number }
 type ChatAccess = { open: boolean; reason: string; channel: ChatScope }
 
 // The open room. Kept in a ref so relay messages always see the current values.
@@ -59,6 +59,9 @@ type Live = {
   owners: Map<string, string>
   chat: ChatLine[]
   timer: number | null
+  startedAt: number // when the current question opened, ms since epoch
+  placement: boolean // scale points by finishing position
+  resultsScreen: boolean // show a results screen after each question
 }
 
 function emptyBoard(): BoardDraft {
@@ -182,6 +185,24 @@ function boardOf(L: Live): BoardState {
   }
 }
 
+// Points for a correct answer. With placement scoring, the Nth fastest answer marked
+// correct gets less: 100%, 80%, 60%, 40%, then 20% for everyone after that.
+function correctValue(L: Live, answer: Answer): number {
+  const full = L.questions[L.index]?.points ?? 0
+  if (!L.placement) return full
+  const ahead = L.answers.filter((a) => a !== answer && a.awarded > 0 && a.ms < answer.ms).length
+  const share = Math.max(20, 100 - 20 * ahead)
+  return Math.round((full * share) / 100)
+}
+
+// Players marked correct or partial, fastest first, for the results screen
+function reviewRowsOf(L: Live): ReviewRow[] {
+  return L.answers
+    .filter((a) => a.awarded > 0)
+    .sort((a, b) => a.ms - b.ms)
+    .map((a) => ({ name: a.name, ms: a.ms, points: a.awarded }))
+}
+
 function stateMessage(L: Live): { type: 'state' } & QuizState {
   const q = L.questions[L.index]
   const showing = L.status === 'question' && q !== undefined
@@ -196,6 +217,7 @@ function stateMessage(L: Live): { type: 'state' } & QuizState {
     points: showing ? q.points : 0,
     scores: scoresOf(L),
     board: L.mode === 'board' ? boardOf(L) : undefined,
+    review: L.status === 'review' ? reviewRowsOf(L) : undefined,
   }
 }
 
@@ -334,7 +356,7 @@ function handleMessage(L: Live, m: RelayMessage, notify: () => void) {
     const name = L.owners.get(from)
     if (!name || L.status !== 'question') return
     if (L.answers.some((a) => a.name === name)) return // one answer per player per question
-    L.answers.push({ name, text: String(m.text ?? '').slice(0, 300), decision: null, awarded: 0 })
+    L.answers.push({ name, text: String(m.text ?? '').slice(0, 300), decision: null, awarded: 0, ms: Math.max(0, Date.now() - L.startedAt) })
     notify()
     return
   }
@@ -366,6 +388,15 @@ function award(L: Live, answer: Answer, points: number, notify: () => void) {
   broadcastState(L)
   syncChatAccess(L)
   notify()
+}
+
+// Lets a player answer again. Players who already have points on this question keep their answer.
+function resetBuzzer(L: Live, name: string) {
+  const answer = L.answers.find((a) => a.name === name)
+  if (!answer || answer.awarded > 0) return
+  L.answers = L.answers.filter((a) => a !== answer)
+  const p = L.players.get(name)
+  if (p?.online) send(L, { type: 'reset', to: p.socket })
 }
 
 // Set a player's total directly, e.g. to fix a mistake or apply a penalty
@@ -411,6 +442,7 @@ function statusLabel(L: Live): string {
   if (L.status === 'lobby') return 'Waiting to start'
   if (L.status === 'board') return 'Pick a question'
   if (L.status === 'question') return `Question ${L.index + 1} of ${L.questions.length}`
+  if (L.status === 'review') return 'Results'
   if (L.status === 'scores') return 'Scores'
   return 'Ended'
 }
@@ -423,6 +455,8 @@ export function Host() {
   const [draft, setDraft] = useState<Draft>(loadDraft)
   const [access, setAccess] = useState<Access>('public-password')
   const [chatMode, setChatMode] = useState<ChatMode>('on')
+  const [placement, setPlacement] = useState(false)
+  const [resultsScreen, setResultsScreen] = useState(false)
   const [password, setPassword] = useState('')
   const [editing, setEditing] = useState<number | null>(null) // board cell open in the dialog
   const [resizing, setResizing] = useState(false)
@@ -649,6 +683,9 @@ export function Host() {
       owners: new Map(),
       chat: [],
       timer: null,
+      startedAt: 0,
+      placement,
+      resultsScreen,
     }
     live.current = room
     room.ws = connect(
@@ -686,6 +723,7 @@ export function Host() {
     L.status = 'question'
     L.index = index
     L.answers = []
+    L.startedAt = Date.now()
     broadcastState(L)
     syncChatAccess(L)
     bump()
@@ -712,6 +750,7 @@ export function Host() {
     L.status = 'question'
     L.index += 1
     L.answers = []
+    L.startedAt = Date.now()
     broadcastState(L)
     syncChatAccess(L)
     bump()
@@ -866,6 +905,13 @@ export function Host() {
               <option value="after-answer">Chat: after answer only</option>
               <option value="off">Chat: off</option>
             </select>
+            <select className="input" value={placement ? 'placement' : 'fixed'} onChange={(e) => setPlacement(e.target.value === 'placement')} aria-label="Scoring">
+              <option value="fixed">Scoring: full points</option>
+              <option value="placement">Scoring: by finish position</option>
+            </select>
+            <label className="small check-line">
+              <input type="checkbox" checked={resultsScreen} onChange={(e) => setResultsScreen(e.target.checked)} /> Results screen after each question
+            </label>
             <select className="input" value={access} onChange={(e) => setAccess(e.target.value as Access)} aria-label="Room type">
               {(Object.keys(ACCESS_LABEL) as Access[]).map((a) => (
                 <option key={a} value={a}>{ACCESS_LABEL[a]}</option>
@@ -930,9 +976,10 @@ export function Host() {
             </button>
           ) : L.status === 'lobby' ? (
             <button className="btn" disabled={L.questions.length === 0} onClick={startBoard}>Open board</button>
-          ) : (L.status === 'question' || L.status === 'scores') ? (
+          ) : (L.status === 'question' || L.status === 'review' || L.status === 'scores') ? (
             <button className="btn" onClick={backToBoard}>Back to board</button>
           ) : null}
+          {L.resultsScreen && L.status === 'question' && <button className="btn-ghost" onClick={() => setStatus('review')}>Show results</button>}
           <button className="btn-ghost" disabled={L.status === 'ended'} onClick={() => setStatus('scores')}>Scores</button>
           <button className="btn-ghost" disabled={L.status === 'ended'} onClick={() => setStatus('ended')}>End</button>
           <button className="btn-danger" onClick={closeRoom}>Close</button>
@@ -977,9 +1024,11 @@ export function Host() {
                     <div className="answer-text"><strong>{a.name}</strong> {a.text || <em className="muted">(blank)</em>}</div>
                     <div className="answer-actions">
                       {a.decision && <span className="awarded">+{a.awarded}</span>}
-                      <button className="btn-ghost small-btn" onClick={() => award(L, a, current.points, bump)}>Correct</button>
+                      <button className="btn-ghost small-btn" onClick={() => award(L, a, correctValue(L, a), bump)}>Correct</button>
+                      <button className="btn-ghost small-btn" title="Half of the correct value" onClick={() => award(L, a, Math.round(correctValue(L, a) / 2), bump)}>Half</button>
                       <PartialAward max={current.points} onAward={(pts) => award(L, a, pts, bump)} />
                       <button className="btn-ghost small-btn" onClick={() => award(L, a, 0, bump)}>Wrong</button>
+                      {a.awarded === 0 && <button className="btn-ghost small-btn" title="Let this player answer again" onClick={() => { resetBuzzer(L, a.name); bump() }}>Reset</button>}
                     </div>
                   </li>
                 ))}
@@ -991,6 +1040,24 @@ export function Host() {
             <div className="stage-card">
               <div className="stage-meta">Board · click a tile to ask it</div>
               <BoardGrid board={boardOf(L)} onPick={openTile} onRestore={restoreTile} />
+            </div>
+          )}
+
+          {L.status === 'review' && (
+            <div className="stage-card">
+              <div className="stage-meta">Question {L.index + 1} of {L.questions.length} · results</div>
+              <h2>Results</h2>
+              <ol className="review-list">
+                {reviewRowsOf(L).map((row, i) => (
+                  <li key={row.name}>
+                    <span className="rank">{i + 1}</span>
+                    <span className="pname">{row.name}</span>
+                    <span className="muted">{(row.ms / 1000).toFixed(2)}s</span>
+                    <strong>+{row.points}</strong>
+                  </li>
+                ))}
+              </ol>
+              {reviewRowsOf(L).length === 0 && <p className="muted">No correct answers this question.</p>}
             </div>
           )}
 

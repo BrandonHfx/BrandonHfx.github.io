@@ -359,3 +359,8 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 @keyframes kick-shake { 0%, 100% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-2px, 1px) rotate(-8deg); } 75% { transform: translate(2px, -1px) rotate(8deg); } }
 /* Removal lines in chat: the host can shift-click them to undo */
 .chat-system.kick-line { cursor: pointer; text-decoration: underline dotted; }
+
+.review-list { list-style: none; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.review-list li { display: grid; grid-template-columns: 26px 1fr auto auto; gap: 10px; align-items: center; background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 9px 10px; }
+.review-list li.me { border-color: var(--purple); background: var(--panel-3); }
+.check-line { display: flex; align-items: center; gap: 6px; }
