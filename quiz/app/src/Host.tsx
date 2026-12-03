@@ -483,6 +483,30 @@ export function Host() {
     setEditing(index)
   }
 
+  // Copies a question into the nearest empty slot: the rest of its row first, then the board
+  function duplicateCell(index: number) {
+    const b = draft.board
+    const cols = colsOf(b)
+    const rowStart = Math.floor(index / cols) * cols
+    const order = [
+      ...Array.from({ length: cols - (index - rowStart) - 1 }, (_, k) => index + 1 + k),
+      ...b.cells.map((_, i) => i),
+    ]
+    const target = order.find((i) => i !== index && b.cells[i] === null)
+    if (target === undefined || !b.cells[index]) {
+      setError('There is no empty slot to copy into. Clear a slot or add a row or category first.')
+      return
+    }
+    const source = b.cells[index]!
+    patchBoard((cur) => {
+      const cells = [...cur.cells]
+      cells[target] = { ...source, id: newId() }
+      return { ...cur, cells }
+    })
+    setEditing(target)
+    setError('')
+  }
+
   function removeCell(index: number) {
     patchBoard((b) => ({ ...b, cells: b.cells.map((cell, i) => (i === index ? null : cell)) }))
     setEditing(null)
@@ -526,22 +550,17 @@ export function Host() {
   async function importFile(file: File) {
     try {
       const parsed = parseQuizFile(await file.text())
-      if (draft.format === 'board') {
+      const title = draft.title.trim() ? draft.title : parsed.title
+      if (parsed.format === 'board' && parsed.board) {
         const incoming = parsed.board
-        if (!incoming) throw new Error('This file has no board. Switch to classic format to import its questions.')
-        if (filledCount(draft.board) > 0 && !confirm('Replace the current board with the one in this file?')) return
-        setDraft((d) => ({ ...d, title: d.title.trim() ? d.title : parsed.title, board: incoming }))
-        setNotice(`Imported a board with ${incoming.categories.length} categories.`)
+        if (draft.format === 'board' && filledCount(draft.board) > 0 && !confirm('Replace the current board with the one in this file?')) return
+        setDraft((d) => ({ ...d, format: 'board', title, board: incoming }))
+        setNotice(`Imported a board with ${incoming.categories.length} categories. Switched to board format.`)
       } else {
-        if (parsed.board) throw new Error('This file is a board. Switch to board format to import it.')
         const room = MAX_QUESTIONS - draft.questions.length
         const added = parsed.questions.slice(0, Math.max(0, room))
-        setDraft((d) => ({
-          ...d,
-          title: d.title.trim() ? d.title : parsed.title,
-          questions: [...d.questions, ...added],
-        }))
-        setNotice(`Imported ${added.length} question${added.length === 1 ? '' : 's'}.`)
+        setDraft((d) => ({ ...d, format: 'classic', title, questions: [...d.questions, ...added] }))
+        setNotice(`Imported ${added.length} question${added.length === 1 ? '' : 's'}. Switched to classic format.`)
       }
       setError('')
     } catch (err) {
@@ -772,6 +791,7 @@ export function Host() {
             cell={editingCell}
             onPatch={(patch) => patchCell(editing, patch)}
             onRemove={() => removeCell(editing)}
+            onDuplicate={() => duplicateCell(editing)}
             onClose={() => setEditing(null)}
           />
         )}
@@ -1048,11 +1068,15 @@ function QuestionPreview({ prompt, imageUrl, onPromptChange }: {
     <div className="preview-wrap">
       <span className="preview-label">Preview{onPromptChange ? ' · select the text to edit it' : ''}</span>
       <div key={image} className={`qpreview ${image ? 'has-image' : 'text-only'}`}>
-        {image && <img className="qpreview-image" src={image} alt="" />}
         {onPromptChange ? (
           <EditableText className="qpreview-box" value={prompt} placeholder="Type the question" max={500} onChange={onPromptChange} />
         ) : (
           <div className="qpreview-box">{text}</div>
+        )}
+        {image && (
+          <div className="qpreview-media">
+            <img className="qpreview-image" src={image} alt="" />
+          </div>
         )}
       </div>
     </div>
@@ -1214,10 +1238,11 @@ function BoardEditor({ board, onCategory, onRowPoints, onOpen, onMove, onResize 
 }
 
 // Edit one board question. Changes apply straight away.
-function CellDialog({ cell, onPatch, onRemove, onClose }: {
+function CellDialog({ cell, onPatch, onRemove, onDuplicate, onClose }: {
   cell: Question
   onPatch: (patch: Partial<Question>) => void
   onRemove: () => void
+  onDuplicate: () => void
   onClose: () => void
 }) {
   return (
@@ -1249,7 +1274,10 @@ function CellDialog({ cell, onPatch, onRemove, onClose }: {
               <input className="input" type="number" min={1} max={MAX_POINTS} value={cell.points}
                 onChange={(e) => onPatch({ points: clampPoints(Number(e.target.value)) })} />
             </label>
-            <button className="btn-danger small-btn" onClick={onRemove}>Remove question</button>
+            <div className="dialog-actions">
+              <button className="btn small-btn" onClick={onDuplicate}>Duplicate</button>
+              <button className="btn-danger small-btn" onClick={onRemove}>Remove question</button>
+            </div>
           </div>
           <div className="dialog-preview">
             <QuestionPreview prompt={cell.prompt} imageUrl={cell.imageUrl}

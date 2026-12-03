@@ -63,7 +63,7 @@ export function downloadQuizFile(title: string, questions: Question[], board?: B
   URL.revokeObjectURL(url)
 }
 
-export type ParsedQuiz = { title: string; questions: Question[]; board?: BoardDraft }
+export type ParsedQuiz = { title: string; format: 'board' | 'classic'; questions: Question[]; board?: BoardDraft }
 
 // Returns null when the prompt is blank
 function parseQuestion(raw: unknown): Question | null {
@@ -128,7 +128,7 @@ export function parseQuizFile(text: string): ParsedQuiz {
     boardRaw = obj.board
   }
 
-  if (boardRaw !== undefined) return { title, questions: [], board: parseBoard(boardRaw) }
+  if (boardRaw !== undefined) return { title, format: 'board', questions: [], board: parseBoard(boardRaw) }
 
   if (!Array.isArray(items)) throw new Error('No questions were found in that file.')
   if (items.length > MAX_QUESTIONS) throw new Error(`A quiz can have at most ${MAX_QUESTIONS} questions.`)
@@ -139,5 +139,5 @@ export function parseQuizFile(text: string): ParsedQuiz {
     if (!q) throw new Error(`Question ${i + 1} needs a prompt.`)
     questions.push(q)
   })
-  return { title, questions }
+  return { title, format: 'classic', questions }
 }

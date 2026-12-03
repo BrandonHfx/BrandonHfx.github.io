@@ -332,3 +332,11 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .dialog-fields .field { font-size: 13px; }
 .dialog-fields .btn-danger { align-self: flex-start; }
 @media (max-width: 760px) { .dialog-body { grid-template-columns: 1fr; } }
+
+/* Question preview with an image: the text sits above the picture, never over it */
+.qpreview.has-image { display: flex; flex-direction: column; aspect-ratio: auto; min-height: 320px; }
+.qpreview.has-image .qpreview-box { flex: none; margin: 14px auto 12px; }
+.qpreview-media { position: relative; flex: 1; min-height: 200px; background: #0f0a17; border-top: 1px solid var(--border); }
+
+/* Board question dialog: duplicate and remove side by side */
+.dialog-actions { display: flex; gap: 8px; flex-wrap: wrap; }
