@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useReducer, useRef, useState } from 'react'
-import { BoardGrid, Chat, PlayerList } from './components'
+import { BoardGrid, Chat, LoadingImage, PlayerList } from './components'
 import { connect, publishRoom, randomCode, RelayMessage, unpublishRoom } from './lib/relay'
 import {
   clampPoints, cleanImageUrl, downloadQuizFile, MAX_CATEGORIES, MAX_POINTS, MAX_QUESTIONS, MAX_ROWS,
@@ -152,6 +152,12 @@ function send(L: Live, message: object) {
   if (L.ws && L.ws.readyState === WebSocket.OPEN) L.ws.send(JSON.stringify(message))
 }
 
+// The stored player whose name matches, ignoring case
+function playerKey(L: Live, name: string): string | undefined {
+  const wanted = name.toLowerCase()
+  return [...L.players.keys()].find((k) => k.toLowerCase() === wanted)
+}
+
 function scoresOf(L: Live): ScoreRow[] {
   return [...L.players.values()]
     .map((p) => ({ name: p.name, score: p.score, online: p.online }))
@@ -215,6 +221,7 @@ function chatAccess(L: Live, name: string): ChatAccess {
 
 // Whether a chat line reaches a player: they must have chat open, and the line must be for their group
 function visibleTo(L: Live, line: ChatLine, name: string): boolean {
+  if (line.scope === 'host') return false
   const access = chatAccess(L, name)
   if (!access.open) return false
   const scope = line.scope ?? 'all'
@@ -282,24 +289,28 @@ function handleMessage(L: Live, m: RelayMessage, notify: () => void) {
       send(L, { type: 'join_result', to: from, ok: false, error: 'Enter a name.' })
       return
     }
-    const existing = L.players.get(name)
+    // Names match regardless of case. A name that is online cannot be taken by anyone else;
+    // a name that is offline is a rejoin, so the player keeps their score.
+    const key = playerKey(L, name)
+    const existing = key !== undefined ? L.players.get(key) : undefined
     if (existing?.online) {
-      send(L, { type: 'join_result', to: from, ok: false, error: 'Someone in the room already has that name.' })
+      send(L, { type: 'join_result', to: from, ok: false, error: `The name "${existing.name}" is already taken in this room. Pick another name.` })
       return
     }
-    L.players.set(name, existing
+    const displayName = existing ? existing.name : name
+    L.players.set(displayName, existing
       ? { ...existing, online: true, socket: from }
-      : { name, score: 0, online: true, socket: from })
-    L.owners.set(from, name)
+      : { name: displayName, score: 0, online: true, socket: from })
+    L.owners.set(from, displayName)
     send(L, {
       type: 'join_result',
       to: from,
       ok: true,
-      name,
+      name: displayName,
       state: stateMessage(L),
-      chat: L.chat.filter((l) => visibleTo(L, l, name)).slice(-50),
+      chat: L.chat.filter((l) => visibleTo(L, l, displayName)).slice(-50),
     })
-    addChat(L, { name: '', text: `${name} ${existing ? 'rejoined' : 'joined'}`, system: true, scope: 'all' })
+    addChat(L, { name: '', text: `${displayName} ${existing ? 'rejoined' : 'joined'}`, system: true, scope: 'all' })
     syncChatAccess(L)
     publishListing(L)
     notify()
@@ -358,6 +369,39 @@ function award(L: Live, answer: Answer, points: number, notify: () => void) {
 }
 
 // Set a player's total directly, e.g. to fix a mistake or apply a penalty
+// Removes a player from the room and stores the kick in this room's relay cache,
+// so the same name cannot rejoin with this room code
+function kickPlayer(L: Live, name: string, silent: boolean) {
+  const p = L.players.get(name)
+  if (!p) return
+  send(L, { type: 'kick', to: p.socket ?? null, name })
+  L.owners.delete(p.socket)
+  L.players.delete(name)
+  L.answers = L.answers.filter((a) => a.name !== name)
+  addChat(L, {
+    name: '',
+    text: silent ? `${name} was removed quietly` : `${name} was removed by the host`,
+    system: true,
+    scope: silent ? 'host' : 'all',
+    kick: { name, silent, lifted: false },
+  })
+  syncChatAccess(L)
+  publishListing(L)
+  notify()
+}
+
+// Shift+click on a removal line in chat lets that name rejoin
+function liftKick(L: Live, index: number) {
+  const line = L.chat[index]
+  if (!line?.kick || line.kick.lifted) return
+  send(L, { type: 'unkick', name: line.kick.name })
+  const { name, silent } = line.kick
+  L.chat = L.chat.map((l, i) => (i === index ? { ...l, text: `${name} can rejoin`, kick: { name, silent, lifted: true } } : l))
+  if (!silent) addChat(L, { name: '', text: `${name} was allowed back in`, system: true, scope: 'all' })
+  publishListing(L)
+  notify()
+}
+
 function setScore(L: Live, name: string, score: number) {
   const p = L.players.get(name)
   if (!p) return
@@ -649,6 +693,14 @@ export function Host() {
     bump()
   }
 
+  // Shift+click on an answered tile puts it back on the board
+  function restoreTile(index: number) {
+    if (!L || !L.ready || !L.used.has(index)) return
+    L.used.delete(index)
+    broadcastState(L)
+    bump()
+  }
+
   function backToBoard() {
     if (!L || !L.ready) return
     L.status = 'board'
@@ -891,8 +943,11 @@ export function Host() {
 
       <div className="columns">
         <aside className="host-left">
-          <PlayerList scores={scores} />
-          <ScoreEditor scores={scores} onSet={(name, s) => { setScore(L, name, s); bump() }} />
+          <PlayerList
+            scores={scores}
+            onSetScore={(name, s) => { setScore(L, name, s); bump() }}
+            onKick={(name, silent) => { kickPlayer(L, name, silent); bump() }}
+          />
         </aside>
 
         <main className="stage">
@@ -913,7 +968,7 @@ export function Host() {
             <div className="stage-card">
               <div className="stage-meta">Question {L.index + 1} of {L.questions.length} · {current.points} pts</div>
               <h2 className="stage-prompt">{current.prompt}</h2>
-              {cleanImageUrl(current.imageUrl) && <img className="stage-image" src={cleanImageUrl(current.imageUrl)} alt="" />}
+              {cleanImageUrl(current.imageUrl) && <LoadingImage key={cleanImageUrl(current.imageUrl)} className="stage-image" src={cleanImageUrl(current.imageUrl)} />}
               <p className="answer-key">Answer: <strong>{current.answer || 'not set'}</strong></p>
 
               <h3>Answers <span className="count">{L.answers.length}</span></h3>
@@ -937,7 +992,7 @@ export function Host() {
           {L.status === 'board' && (
             <div className="stage-card">
               <div className="stage-meta">Board · click a tile to ask it</div>
-              <BoardGrid board={boardOf(L)} onPick={openTile} />
+              <BoardGrid board={boardOf(L)} onPick={openTile} onRestore={restoreTile} />
             </div>
           )}
 
@@ -971,7 +1026,7 @@ export function Host() {
               </select>
             </label>
           </div>
-          <Chat lines={hostLines} onSend={hostChat} me="Host" />
+          <Chat lines={hostLines} onSend={hostChat} me="Host" onLineShiftClick={(i) => { if (L) { liftKick(L, i); bump() } }} />
         </aside>
       </div>
     </div>
@@ -1015,30 +1070,6 @@ function PartialAward({ max, onAward }: { max: number; onAward: (points: number)
 }
 
 // Edit any player's total directly. Commits on blur or Enter.
-function ScoreEditor({ scores, onSet }: { scores: ScoreRow[]; onSet: (name: string, score: number) => void }) {
-  return (
-    <section className="panel score-edit">
-      <div className="panel-head">Edit scores</div>
-      {scores.length === 0 && <p className="muted small pad">No players yet.</p>}
-      <ul className="score-rows">
-        {scores.map((row) => (
-          <li key={row.name}>
-            <span className="pname">{row.name}</span>
-            <div className="score-controls">
-              <button className="icon-btn small" aria-label={`Minus 1 for ${row.name}`} onClick={() => onSet(row.name, row.score - 1)}>−</button>
-              <input key={`${row.name}-${row.score}`} className="input flat score-input" type="number" defaultValue={row.score}
-                aria-label={`Score for ${row.name}`}
-                onBlur={(e) => { const v = Number(e.target.value); if (Number.isFinite(v) && v !== row.score) onSet(row.name, v) }}
-                onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} />
-              <button className="icon-btn small" aria-label={`Plus 1 for ${row.name}`} onClick={() => onSet(row.name, row.score + 1)}>+</button>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
 type IconName = 'up' | 'down' | 'duplicate' | 'delete'
 
 function Icon({ name }: { name: IconName }) {
@@ -1075,7 +1106,7 @@ function QuestionPreview({ prompt, imageUrl, onPromptChange }: {
         )}
         {image && (
           <div className="qpreview-media">
-            <img className="qpreview-image" src={image} alt="" />
+            <LoadingImage key={image} className="qpreview-image" src={image} wrapClassName="fill" />
           </div>
         )}
       </div>
