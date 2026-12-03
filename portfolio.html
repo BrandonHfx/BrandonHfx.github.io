@@ -71,6 +71,19 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:var(--acce
 .chips span{background:#171021;border:1px solid var(--border);border-radius:10px;padding:6px 11px;font-size:13.5px}
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .tool{display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px 18px;color:var(--text);transition:border-color .2s,transform .2s var(--ease),background-color .2s}
+.platforms{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.platform{--brand:#9b5cff;position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px 20px 18px 24px;color:var(--text);display:flex;flex-direction:column;gap:6px;transition:transform .2s var(--ease),border-color .2s}
+.platform::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--brand)}
+.platform:hover{transform:translateY(-2px);border-color:var(--brand);text-decoration:none;color:#fff}
+.platform .plat-name{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--brand);filter:brightness(1.25)}
+.platform strong{font-size:17px}
+.platform span.handle{color:var(--muted);font-size:13px;word-break:break-all}
+.linkedin-card{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;background:linear-gradient(135deg,#0d2440,#130d1d);border:1px solid #1d4f8a;border-radius:22px;padding:26px 28px;box-shadow:var(--shadow)}
+.linkedin-card h3{margin:0 0 6px;font-size:24px;letter-spacing:-.02em}
+.linkedin-card p{margin:0;color:#cfc5dc}
+.linkedin-card .li-btn{display:inline-block;background:#0a66c2;color:#fff;font-weight:700;border-radius:12px;padding:12px 18px;text-decoration:none;white-space:nowrap}
+.linkedin-card .li-btn:hover{background:#0b74dc;text-decoration:none;color:#fff}
+@media(max-width:640px){.linkedin-card{grid-template-columns:1fr}}
 .tool:hover{border-color:#6f42a8;transform:translateY(-2px);background:#171024;text-decoration:none;color:#fff}
 .tool strong{font-size:15px}
 .tool span{color:var(--muted);font-size:12.5px}
@@ -215,6 +228,22 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
         <li>Install and validate new systems to specification, train clients and staff, and write technical documentation.</li>
       </ul>
     </article>
+  </section>
+
+  <h2 id="linkedin">LinkedIn</h2>
+  <section class="linkedin-card" aria-label="LinkedIn">
+    <div>
+      <h3>Brandon Sears on LinkedIn</h3>
+      <p>My professional profile and work history. Connect with me there for professional contact.</p>
+    </div>
+    <a class="li-btn" href="https://linkedin.com/in/brandonsearshfx" target="_blank" rel="noopener">View profile</a>
+  </section>
+
+  <h2 id="elsewhere">Elsewhere</h2>
+  <section class="platforms" aria-label="Other platforms">
+    <a class="platform" href="https://github.com/BrandonHfx" style="--brand:#e6edf3" target="_blank" rel="noopener"><span class="plat-name">GitHub</span><strong>Code and projects</strong><span class="handle">github.com/BrandonHfx</span></a>
+    <a class="platform" href="https://steamcommunity.com/id/NaClHfx" style="--brand:#66c0f4" target="_blank" rel="noopener"><span class="plat-name">Steam</span><strong>Games and profile</strong><span class="handle">steamcommunity.com/id/NaClHfx</span></a>
+    <a class="platform" href="mailto:brandons123@live.ca" style="--brand:#9b5cff"><span class="plat-name">Email</span><strong>Get in touch</strong><span class="handle">brandons123@live.ca</span></a>
   </section>
 
   <h2 id="skills">Skills</h2>
