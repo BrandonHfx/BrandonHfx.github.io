@@ -37,7 +37,7 @@ function toFile(q: Question): FileQuestion {
 }
 
 export function buildQuizFile(title: string, questions: Question[], board?: BoardDraft): QuizFile {
-  const base = { format: FILE_FORMAT, version: 1 as const, title: title.trim() }
+  const base = { format: FILE_FORMAT as typeof FILE_FORMAT, version: 1 as const, title: title.trim() }
   if (board) {
     return {
       ...base,
