@@ -13,7 +13,7 @@ export default function App() {
     <>
       <header className="site-header">
         <nav className="site-nav" aria-label="Main">
-          <a className="brand" href="/portfolio">Brandon Sears</a>
+          <a className="brand" href="/portfolio">XQuizIt</a>
           <div className="nav-links">
             <a href="/portfolio">Portfolio</a>
             {view !== 'home' && <button className="link-button" onClick={() => setView('home')}>Quiz home</button>}
@@ -24,7 +24,7 @@ export default function App() {
       <main className="wrap">
         <section className="hero">
           <span className="pill">Live quiz</span>
-          <h1>Quiz rooms</h1>
+          <h1>XQuizIt</h1>
           <p className="muted">
             The host runs the quiz from their own browser. Players join from any device with the room link and password.
           </p>

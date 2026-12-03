@@ -1,8 +1,14 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Relative asset paths so the built app works from any folder on the site
+// Source lives in quiz/app. The built site is written to quiz/ itself, so the
+// app is served at /quiz. emptyOutDir is off so the rest of the folder is kept.
 export default defineConfig({
+  root: 'app',
   base: './',
   plugins: [react()],
+  build: {
+    outDir: '..',
+    emptyOutDir: false,
+  },
 })

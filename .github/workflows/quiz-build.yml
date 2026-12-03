@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "quiz/src/**"
-      - "quiz/index.html"
+      - "quiz/app/**"
       - "quiz/package.json"
       - "quiz/vite.config.ts"
       - "quiz/tsconfig.json"
@@ -45,12 +44,12 @@ jobs:
         run: |
           git config user.name "quiz-build"
           git config user.email "quiz-build@users.noreply.github.com"
-          git add dist
+          git add index.html assets
           if git diff --cached --quiet; then
             echo "dist unchanged"
             exit 0
           fi
-          git commit -m "Rebuild quiz dist"
+          git commit -m "Rebuild quiz site"
           for i in 1 2 3; do
             if git -C .. pull --rebase origin main && git -C .. push origin HEAD:main; then
               exit 0
