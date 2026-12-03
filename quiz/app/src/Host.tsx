@@ -1,8 +1,8 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
-import { Chat, PlayerList } from './components'
+import { BoardGrid, Chat, PlayerList } from './components'
 import { connect, publishRoom, randomCode, RelayMessage, unpublishRoom } from './lib/relay'
 import { cleanImageUrl, downloadQuizFile, MAX_QUESTIONS, newId, parseQuizFile } from './lib/quizFile'
-import { ChatLine, ChatMode, ChatScope, Question, QuizState, QuizStatus, ScoreRow } from './lib/types'
+import { BoardState, ChatLine, ChatMode, ChatScope, Question, QuizState, QuizStatus, ScoreRow } from './lib/types'
 
 const DRAFT_KEY = 'xquizit.draft.v3'
 const HEARTBEAT_MS = 20000
@@ -26,6 +26,9 @@ const ACCESS_HELP: Record<Access, string> = {
   'link': 'Not listed. Only people with the link or code can find the room.',
 }
 
+// classic: questions in order. board: a Jeopardy-style grid by category.
+export type Format = 'classic' | 'board'
+
 type Draft = { title: string; questions: Question[] }
 type Entry = { name: string; score: number; online: boolean; socket: string }
 type Answer = { name: string; text: string; decision: null | 'correct' | 'wrong'; awarded: number }
@@ -37,6 +40,8 @@ type Live = {
   title: string
   access: Access
   chatMode: ChatMode
+  mode: Format
+  used: Set<number> // board mode: tiles already played
   password: string
   ready: boolean
   closed: boolean
@@ -77,6 +82,21 @@ function onlineCount(L: Live): number {
   return [...L.players.values()].filter((p) => p.online).length
 }
 
+// The board as players see it: categories in the order the questions first use them
+function boardOf(L: Live): BoardState {
+  const categories: string[] = []
+  const tiles = L.questions.map((q, index) => {
+    const name = (q.category ?? '').trim() || 'General'
+    let col = categories.indexOf(name)
+    if (col < 0) {
+      categories.push(name)
+      col = categories.length - 1
+    }
+    return { index, col, points: q.points, used: L.used.has(index) }
+  })
+  return { categories, tiles }
+}
+
 function stateMessage(L: Live): { type: 'state' } & QuizState {
   const q = L.questions[L.index]
   const showing = L.status === 'question' && q !== undefined
@@ -90,6 +110,7 @@ function stateMessage(L: Live): { type: 'state' } & QuizState {
     imageUrl: showing ? q.imageUrl : '',
     points: showing ? q.points : 0,
     scores: scoresOf(L),
+    board: L.mode === 'board' ? boardOf(L) : undefined,
   }
 }
 
@@ -251,7 +272,40 @@ function statusLabel(L: Live): string {
   if (L.status === 'lobby') return 'Waiting to start'
   if (L.status === 'question') return `Question ${L.index + 1} of ${L.questions.length}`
   if (L.status === 'scores') return 'Scores'
+  if (L.status === 'board') return 'Pick a question'
   return 'Ended'
+}
+
+type IconName = 'up' | 'down' | 'duplicate' | 'delete'
+
+function Icon({ name }: { name: IconName }) {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {name === 'up' && <path d="M12 19V5M5 12l7-7 7 7" />}
+      {name === 'down' && <path d="M12 5v14M19 12l-7 7-7-7" />}
+      {name === 'duplicate' && (<><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>)}
+      {name === 'delete' && (<><path d="M4 7h16M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" /></>)}
+    </svg>
+  )
+}
+
+// Shows the question the way players will see it. With an image, the question box
+// sits over the top of the image. Without one, the text is centred on the frame.
+function QuestionPreview({ prompt, imageUrl }: { prompt: string; imageUrl: string }) {
+  const image = cleanImageUrl(imageUrl)
+  const text = prompt.trim() || 'Your question appears here'
+  // Changing the text or image remounts the preview so the entrance animation replays
+  const key = `${image}|${text}`
+  return (
+    <div className="preview-wrap">
+      <span className="preview-label">Preview</span>
+      <div key={key} className={`qpreview ${image ? 'has-image' : 'text-only'}`}>
+        {image && <img className="qpreview-image" src={image} alt="" />}
+        <div className="qpreview-box">{text}</div>
+      </div>
+    </div>
+  )
 }
 
 function roomLink(code: string): string {
@@ -262,6 +316,7 @@ export function Host() {
   const [draft, setDraft] = useState<Draft>(loadDraft)
   const [access, setAccess] = useState<Access>('public-password')
   const [chatMode, setChatMode] = useState<ChatMode>('on')
+  const [format, setFormat] = useState<Format>('classic')
   const [hostScope, setHostScope] = useState<ChatScope>('all')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -355,6 +410,8 @@ export function Host() {
       title: draft.title.trim() || 'Quiz',
       access,
       chatMode,
+      mode: format,
+      used: new Set<number>(),
       password: access === 'public-password' ? password : '',
       ready: false,
       closed: false,
@@ -386,6 +443,33 @@ export function Host() {
     room.timer = window.setInterval(() => publishListing(room), HEARTBEAT_MS)
     // Take the room off the list if the host closes the tab
     window.addEventListener('pagehide', () => removeListing(room), { once: true })
+    bump()
+  }
+
+  function startBoard() {
+    if (!L || !L.ready) return
+    L.status = 'board'
+    broadcastState(L)
+    syncChatAccess(L)
+    bump()
+  }
+
+  function openTile(index: number) {
+    if (!L || !L.ready || L.used.has(index)) return
+    L.used.add(index)
+    L.status = 'question'
+    L.index = index
+    L.answers = []
+    broadcastState(L)
+    syncChatAccess(L)
+    bump()
+  }
+
+  function backToBoard() {
+    if (!L || !L.ready) return
+    L.status = 'board'
+    broadcastState(L)
+    syncChatAccess(L)
     bump()
   }
 
@@ -465,6 +549,8 @@ export function Host() {
             <article className="qcard" key={q.id}>
               <div className="qnum">{i + 1}</div>
               <div className="qbody">
+                <input className="input flat qcategory" placeholder="Category (board mode)" value={q.category ?? ''} maxLength={30}
+                  onChange={(e) => patchQuestion(q.id, { category: e.target.value })} />
                 <input className="qprompt" placeholder="Type the question" value={q.prompt} maxLength={500}
                   onChange={(e) => patchQuestion(q.id, { prompt: e.target.value })} />
                 <div className="qfields">
@@ -478,15 +564,13 @@ export function Host() {
                       onChange={(e) => patchQuestion(q.id, { points: Math.max(1, Math.min(100, Number(e.target.value) || 1)) })} />
                   </label>
                 </div>
-                {cleanImageUrl(q.imageUrl) && (
-                  <img className="qthumb" src={cleanImageUrl(q.imageUrl)} alt="" />
-                )}
+                <QuestionPreview prompt={q.prompt} imageUrl={q.imageUrl} />
               </div>
               <div className="qactions">
-                <button className="icon-btn" title="Move up" aria-label="Move up" disabled={i === 0} onClick={() => move(q.id, -1)}>↑</button>
-                <button className="icon-btn" title="Move down" aria-label="Move down" disabled={i === count - 1} onClick={() => move(q.id, 1)}>↓</button>
-                <button className="icon-btn" title="Duplicate" aria-label="Duplicate" onClick={() => duplicate(q.id)}>⧉</button>
-                <button className="icon-btn danger" title="Delete" aria-label="Delete" onClick={() => remove(q.id)}>✕</button>
+                <button className="icon-btn" title="Move up" aria-label="Move up" disabled={i === 0} onClick={() => move(q.id, -1)}><Icon name="up" /></button>
+                <button className="icon-btn" title="Move down" aria-label="Move down" disabled={i === count - 1} onClick={() => move(q.id, 1)}><Icon name="down" /></button>
+                <button className="icon-btn" title="Duplicate" aria-label="Duplicate" onClick={() => duplicate(q.id)}><Icon name="duplicate" /></button>
+                <button className="icon-btn danger" title="Delete" aria-label="Delete" onClick={() => remove(q.id)}><Icon name="delete" /></button>
               </div>
             </article>
           ))}
@@ -505,6 +589,10 @@ export function Host() {
               {(Object.keys(ACCESS_LABEL) as Access[]).map((a) => (
                 <option key={a} value={a}>{ACCESS_LABEL[a]}</option>
               ))}
+            </select>
+            <select className="input" value={format} onChange={(e) => setFormat(e.target.value as Format)} aria-label="Format">
+              <option value="classic">Format: classic</option>
+              <option value="board">Format: board</option>
             </select>
             <select className="input" value={chatMode} onChange={(e) => setChatMode(e.target.value as ChatMode)} aria-label="Chat">
               <option value="on">Chat: on for everyone</option>
@@ -564,9 +652,15 @@ export function Host() {
           <button className="btn-ghost small-btn" onClick={copyLink}>{copied ? 'Copied' : 'Copy link'}</button>
         </div>
         <div className="top-controls">
-          <button className="btn" disabled={!canAdvance} onClick={startNext}>
-            {L.index < 0 ? 'Start' : 'Next question'}
-          </button>
+          {L.mode === 'classic' ? (
+            <button className="btn" disabled={!canAdvance} onClick={startNext}>
+              {L.index < 0 ? 'Start' : 'Next question'}
+            </button>
+          ) : L.status === 'lobby' ? (
+            <button className="btn" disabled={L.questions.length === 0} onClick={startBoard}>Open board</button>
+          ) : (L.status === 'question' || L.status === 'scores') ? (
+            <button className="btn" onClick={backToBoard}>Back to board</button>
+          ) : null}
           <button className="btn-ghost" disabled={L.status === 'ended'} onClick={() => setStatus('scores')}>Scores</button>
           <button className="btn-ghost" disabled={L.status === 'ended'} onClick={() => setStatus('ended')}>End</button>
           <button className="btn-danger" onClick={closeRoom}>Close</button>
@@ -610,6 +704,13 @@ export function Host() {
                   </li>
                 ))}
               </ul>
+            </div>
+          )}
+
+          {L.status === 'board' && (
+            <div className="stage-card">
+              <div className="stage-meta">Board · click a tile to ask it</div>
+              <BoardGrid board={boardOf(L)} onPick={openTile} />
             </div>
           )}
 

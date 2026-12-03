@@ -8,7 +8,7 @@ export type QuizFile = {
   format: typeof FILE_FORMAT
   version: 1
   title: string
-  questions: { prompt: string; imageUrl: string; points: number; answer: string }[]
+  questions: { prompt: string; imageUrl: string; points: number; answer: string; category?: string }[]
 }
 
 export function newId(): string {
@@ -30,6 +30,7 @@ export function buildQuizFile(title: string, questions: Question[]): QuizFile {
       imageUrl: q.imageUrl,
       points: q.points,
       answer: q.answer,
+      category: q.category ?? '',
     })),
   }
 }
@@ -86,6 +87,7 @@ export function parseQuizFile(text: string): ParsedQuiz {
       imageUrl: cleanImageUrl(typeof q.imageUrl === 'string' ? q.imageUrl : ''),
       points: Number.isFinite(points) ? Math.max(1, Math.min(100, points)) : 10,
       answer: typeof q.answer === 'string' ? q.answer.trim().slice(0, 200) : '',
+      category: typeof q.category === 'string' ? q.category.trim().slice(0, 30) : '',
     })
   })
 
