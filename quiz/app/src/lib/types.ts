@@ -21,8 +21,11 @@ export type BoardDraft = {
 
 export type ScoreRow = { name: string; score: number; online: boolean }
 
+// One row of the results screen: a player who was marked correct or partial
+export type ReviewRow = { name: string; ms: number; points: number }
+
 // 'board' is the Jeopardy-style grid between questions (board mode only)
-export type QuizStatus = 'lobby' | 'board' | 'question' | 'scores' | 'ended'
+export type QuizStatus = 'lobby' | 'board' | 'question' | 'review' | 'scores' | 'ended'
 
 // One tile on the board. index points into the quiz's question list.
 export type BoardTile = { index: number; col: number; row: number; points: number; used: boolean }
@@ -40,6 +43,7 @@ export type QuizState = {
   points: number
   scores: ScoreRow[]
   board?: BoardState
+  review?: ReviewRow[] // filled while status is 'review'
 }
 
 // 'all' is everyone. During a question, players are either 'answered' (marked
