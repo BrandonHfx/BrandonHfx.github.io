@@ -12,9 +12,9 @@
 <style>
 :root{--bg:#0b0712;--panel:#130d1d;--panel2:#191025;--border:#2c1c3d;--purple:#9b5cff;--purple2:#7c3aed;--text:#f4effa;--muted:#a99eb6;--accent-soft:#d9c7ff;--shadow:0 18px 60px #00000059;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(60rem 34rem at 15% -10%,#9b5cff33,transparent 60%),radial-gradient(44rem 30rem at 105% 0%,#7c3aed26,transparent 60%),var(--bg);background-attachment:fixed;display:flex;justify-content:center;align-items:flex-start;padding:48px 18px 80px}
+body{margin:0;min-height:100vh;color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(60rem 34rem at 15% -10%,#9b5cff33,transparent 60%),radial-gradient(44rem 30rem at 105% 0%,#7c3aed26,transparent 60%),radial-gradient(40rem 30rem at 50% 120%,#5b2b8a22,transparent 60%),var(--bg);background-attachment:fixed;-webkit-font-smoothing:antialiased}
 a{color:var(--accent-soft)}
-.wrap{width:100%;max-width:720px}
+.wrap{width:100%;max-width:900px;margin:0 auto;padding:0 22px 60px}
 h1{margin:0;font-size:40px;letter-spacing:-.04em;background:linear-gradient(90deg,#fff,#d4bbff 55%,#9b5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--muted);margin:6px 0 24px}
 .panel{background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
@@ -51,13 +51,24 @@ h1{margin:0;font-size:40px;letter-spacing:-.04em;background:linear-gradient(90de
 .cell span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
 footer{color:#756b80;text-align:center;font-size:12px;margin-top:30px}
+
+.site-header{position:sticky;top:0;z-index:50;background:#0b0712d9;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.site-nav{max-width:1100px;margin:auto;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.site-nav strong{font-weight:800;letter-spacing:-.02em}
+.nav-links{display:flex;gap:8px;flex-wrap:wrap}
+.nav-links a{color:var(--text);border:1px solid var(--border);background:#171021;border-radius:12px;padding:8px 13px;font-size:14px;text-decoration:none}
+.nav-links a:hover{border-color:#6f42a8;background:#21142f}
+.hero{background:linear-gradient(135deg,#191026,#110b18);border:1px solid var(--border);border-radius:22px;padding:26px 28px;box-shadow:var(--shadow);margin:28px 0 18px}
+.pill{display:inline-block;border:1px solid #4a2c72;background:#22133a;color:var(--accent-soft);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
 @media(max-width:560px){.result{flex-direction:column;align-items:flex-start}.icon{width:88px;height:88px}h1{font-size:32px}.search{width:100%}}
 </style>
 </head>
 <body>
+<header class="site-header"><nav class="site-nav" aria-label="Main"><strong>Brandon Sears</strong><div class="nav-links"><a href="/portfolio.html">Portfolio</a><a href="/music.html">Music</a><a href="/gods">God picker</a></div></nav></header>
 <main class="wrap">
+  <section class="hero"><span class="pill">SMITE 1 &amp; 2</span>
   <h1>God Picker</h1>
-  <p class="sub">Random god for SMITE 1, SMITE 2, or both. Icons and voicelines load when their files are present.</p>
+  <p class="sub">Random god for SMITE 1, SMITE 2, or both. Icons and voicelines load when their files are present.</p></section>
 
   <section class="panel" aria-label="Picker">
     <div class="modes" role="group" aria-label="Game">
@@ -80,6 +91,7 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:30px}
           <button class="btn ghost" id="play" disabled>Play voiceline</button>
           <span class="note" id="voiceNote"></span>
         </div>
+        <a class="btn ghost" id="wiki" target="_blank" rel="noopener">View on Smite Wiki</a>
       </div>
     </div>
   </section>
@@ -213,6 +225,7 @@ function reveal(g) {
   if (g.s2) tags.insertAdjacentHTML("beforeend", '<span class="tag">SMITE 2</span>');
   if (g.s1) tags.insertAdjacentHTML("beforeend", '<span class="tag">SMITE 1</span>');
   // Reset the icon slot, then load the icon and voiceline for this god
+  document.getElementById("wiki").href = "https://smite.fandom.com/wiki/" + encodeURIComponent(g.name.replace(/ /g, "_"));
   const icon = document.getElementById("icon");
   if (icon.tagName !== "DIV") {
     const div = document.createElement("div");
