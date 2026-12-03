@@ -1,0 +1,78 @@
+name: quiz-build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "quiz/src/**"
+      - "quiz/public/**"
+      - "quiz/index.html"
+      - "quiz/package.json"
+      - "quiz/pnpm-lock.yaml"
+      - "quiz/vite.config.ts"
+      - "quiz/tsconfig*.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: quiz-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        working-directory: quiz
+        run: pnpm install --frozen-lockfile
+
+      - name: Fail early if Supabase settings are missing
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "Add the VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY repository secrets." >&2
+            exit 1
+          fi
+
+      - name: Build quiz
+        working-directory: quiz
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          BUILD_MODE: prod
+        run: |
+          pnpm exec tsc -b
+          pnpm exec vite build
+
+      - name: Commit rebuilt dist
+        working-directory: quiz
+        run: |
+          git config user.name "quiz-build"
+          git config user.email "quiz-build@users.noreply.github.com"
+          git add dist
+          if git diff --cached --quiet; then
+            echo "dist unchanged"
+            exit 0
+          fi
+          git commit -m "Rebuild quiz dist"
+          for i in 1 2 3; do
+            if git -C .. pull --rebase origin main && git -C .. push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1

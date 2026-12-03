@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react'
-import { supabase } from '@/lib/supabase'
+import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/supabase'
 
 interface QuizSession {
   id: string
@@ -76,12 +76,12 @@ export function QuizProvider({ children }: { children: ReactNode }) {
   // ✅ NEW: fetch a question by ID if missing locally
   const fetchCurrentQuestion = async (questionId: string) => {
     try {
-      const response = await fetch('https://bkkxqycigwahyoxtpolz.supabase.co/functions/v1/session-management', {
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/session-management`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'apikey': 'REMOVED-SECRET',
-          'Authorization': 'Bearer REMOVED-SECRET'
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
         },
         body: JSON.stringify({
           action: 'get_question',

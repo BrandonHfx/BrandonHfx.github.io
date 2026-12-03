@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Brandon Sears, full-stack engineer: game servers, real-time web apps, and music tools.">
+<meta property="og:title" content="Brandon Sears | Portfolio">
+<meta property="og:description" content="Full-stack engineer: game servers, real-time web apps, and music tools.">
+<meta name="theme-color" content="#9b5cff">
+<link rel="icon" type="image/x-icon" href="profile.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
+<title>Brandon Sears | Portfolio</title>
+<style>
+:root{--bg:#0b0712;--panel:#130d1d;--panel2:#191025;--border:#2c1c3d;--purple:#9b5cff;--purple2:#7c3aed;--text:#f4effa;--muted:#a99eb6;--accent-soft:#d9c7ff;--amber:#f5c451;--shadow:0 18px 60px #00000059;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#3a2452 transparent}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(60rem 34rem at 15% -10%,#9b5cff33,transparent 60%),radial-gradient(44rem 30rem at 105% 0%,#7c3aed26,transparent 60%),radial-gradient(40rem 30rem at 50% 120%,#5b2b8a22,transparent 60%),var(--bg);background-attachment:fixed;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-soft);text-decoration:none}
+a:hover{color:#fff;text-decoration:underline}
+:focus-visible{outline:2px solid #b67cff99;outline-offset:2px}
+.wrap{max-width:1100px;margin:auto;padding:34px 22px 60px}
+.site-header{position:sticky;top:0;z-index:50;background:#0b0712d9;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav{max-width:1100px;margin:auto;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.nav strong{font-weight:800;letter-spacing:-.02em}
+.nav-links{display:flex;gap:8px;flex-wrap:wrap}
+.nav-links a{color:var(--text);border:1px solid var(--border);background:#171021;border-radius:12px;padding:8px 13px;font-size:14px}
+.nav-links a:hover{border-color:#6f42a8;text-decoration:none;background:#21142f}
+.hero{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;background:linear-gradient(135deg,#191026,#110b18);border:1px solid var(--border);border-radius:22px;padding:28px 30px;box-shadow:var(--shadow);margin-bottom:18px}
+h1{margin:0;font-size:44px;line-height:1.05;letter-spacing:-.04em;background:linear-gradient(90deg,#fff,#d4bbff 55%,#9b5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{margin:10px 0 0;color:var(--muted);font-size:17px}
+.hero-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:10px 16px;font-weight:700;border:1px solid var(--border);background:#171021;color:var(--text)}
+.btn.primary{background:linear-gradient(135deg,var(--purple2),var(--purple));border-color:transparent;color:#fff}
+.btn:hover{text-decoration:none;border-color:#6f42a8;color:#fff}
+.avatar{width:132px;height:132px;border-radius:24px;object-fit:cover;background:#241633;box-shadow:0 10px 30px #0008;border:1px solid var(--border)}
+.notice{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(135deg,#2a1d0e,#1a1209);border:1px solid #5a4118;border-radius:18px;padding:16px 20px;margin-bottom:24px}
+.notice .dot{flex:none;width:10px;height:10px;margin-top:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px #f5c45126}
+.notice strong{color:#ffe1a0}
+.notice p{margin:4px 0 0;color:#d9cdb5}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:var(--accent-soft);margin:34px 0 14px}
+.featured{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:22px 24px;box-shadow:0 1px 0 #ffffff09 inset;display:flex;flex-direction:column;gap:10px;transition:border-color .2s,transform .2s var(--ease),background-color .2s}
+.card:hover{border-color:#6f42a8;transform:translateY(-2px);background:#171024}
+.card.feature{grid-column:span 2;background:linear-gradient(135deg,#1c1230,#130d1d);border-color:#4a2c72}
+.card h3{margin:0;font-size:21px;letter-spacing:-.02em}
+.card.feature h3{font-size:26px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted)}
+.pill{display:inline-block;border:1px solid #4a2c72;background:#22133a;color:var(--accent-soft);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.pill.live{border-color:#1f6b52;background:#0f2a22;color:#8fe3c3}
+.pill.maint{border-color:#5a4118;background:#2a1d0e;color:#ffe1a0}
+.card p{margin:0;color:#cfc5dc}
+.card ul{margin:0;padding-left:18px;color:#cfc5dc}
+.card li{margin:3px 0}
+.stack{display:flex;gap:6px;flex-wrap:wrap}
+.stack span{font-size:12px;color:var(--muted);background:#171021;border:1px solid var(--border);border-radius:8px;padding:2px 8px}
+.card .links{margin-top:auto;display:flex;gap:14px;font-size:14px;font-weight:700}
+.projects{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.timeline{display:flex;flex-direction:column;gap:12px}
+.job{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px 22px}
+.job-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.job h3{margin:0;font-size:17px}
+.job .when{color:var(--muted);font-size:13px}
+.job .org{color:var(--muted);font-style:italic;margin:2px 0 8px;font-size:14px}
+.job ul{margin:0;padding-left:18px;color:#cfc5dc}
+.job li{margin:3px 0}
+.skills{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.skill-group h4{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:#171021;border:1px solid var(--border);border-radius:10px;padding:6px 11px;font-size:13.5px}
+footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
+@media(max-width:820px){.featured,.projects,.skills{grid-template-columns:1fr}.card.feature{grid-column:auto}.hero{grid-template-columns:1fr}.avatar{width:96px;height:96px}h1{font-size:34px}}
+@media(max-width:520px){.wrap{padding:18px 14px 44px}.hero{padding:22px}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav" aria-label="Main">
+    <strong>Brandon Sears</strong>
+    <div class="nav-links">
+      <a href="#projects">Projects</a>
+      <a href="#experience">Experience</a>
+      <a href="#skills">Skills</a>
+      <a href="Brandon_Sears_Resume.pdf">Resume (PDF)</a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <section class="hero" aria-labelledby="name">
+    <div>
+      <h1 id="name">Brandon Sears</h1>
+      <p class="tagline">Full-stack engineer in Dartmouth, Nova Scotia. I build multiplayer game servers, real-time web apps, and small tools for music fans.</p>
+      <div class="hero-links">
+        <a class="btn primary" href="Brandon_Sears_Resume.pdf">Download resume</a>
+        <a class="btn" href="https://github.com/BrandonHfx">GitHub</a>
+        <a class="btn" href="https://linkedin.com/in/brandonsearshfx">LinkedIn</a>
+        <a class="btn" href="mailto:brandons123@live.ca">Email</a>
+      </div>
+    </div>
+    <img class="avatar" src="profile.png" alt="Brandon Sears">
+  </section>
+
+  <aside class="notice" role="note">
+    <span class="dot" aria-hidden="true"></span>
+    <div>
+      <strong>TTT Guesser is in maintenance mode.</strong>
+      <p>Live quiz sessions are offline while the app is updated. The source code stays public on GitHub, and this notice will be updated when the quiz is back.</p>
+    </div>
+  </aside>
+
+  <h2 id="projects">Featured projects</h2>
+  <section class="featured" aria-label="Featured projects">
+
+    <article class="card feature">
+      <div class="meta"><span class="pill live">Featured</span><span>Game server · 2019–2025</span></div>
+      <h3>Garry's Mod Trouble in Terrorist Town Server</h3>
+      <p>A custom TTT gamemode and server that ran for 100–300 players, with 200+ concurrent users. The work covered the gamemode, MySQL-backed player data, a Redis client, and a Discord relay for moderation and announcements.</p>
+      <ul>
+        <li>Cut inventory load times by 75% and overall player load times by 50%.</li>
+        <li>Ran moderation, payment-based rewards, and a moderator team.</li>
+        <li>Built modular backend services for player data, authentication, and event processing.</li>
+      </ul>
+      <div class="stack"><span>Lua</span><span>MySQL</span><span>Redis</span><span>Discord API</span><span>AWS</span></div>
+      <div class="links"><a href="https://github.com/BrandonHfx/salt-and-vi-ttt">Source on GitHub</a></div>
+    </article>
+
+    <article class="card">
+      <div class="meta"><span class="pill maint">Maintenance mode</span><span>Web app · 2025</span></div>
+      <h3>TTT Guesser (Real-Time Quiz)</h3>
+      <p>An image-guessing quiz with live sessions. The host controls the round, players answer in real time, and scoreboards update as answers come in.</p>
+      <div class="stack"><span>React</span><span>TypeScript</span><span>Vite</span><span>Supabase Realtime</span></div>
+      <div class="links"><a href="https://github.com/BrandonHfx/tttoguesser">Source on GitHub</a></div>
+    </article>
+
+    <article class="card">
+      <div class="meta"><span class="pill live">Spotify extension</span><span>Music</span></div>
+      <h3>Spicetify Salt Music</h3>
+      <p>A modified Spicetify star-ratings extension for Spotify, with half and quarter-star ratings, keyboard shortcuts, and a weighted shuffle.</p>
+      <div class="stack"><span>JavaScript</span><span>Spicetify</span></div>
+      <div class="links"><a href="https://github.com/BrandonHfx/spicetify-salt-music">Source on GitHub</a></div>
+    </article>
+
+    <article class="card">
+      <div class="meta"><span class="pill live">Live site</span><span>Music</span></div>
+      <h3>my-music.site</h3>
+      <p>A personal site on GitHub Pages with a music ratings dashboard and an RPM calculator.</p>
+      <div class="stack"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>GitHub Pages</span></div>
+      <div class="links"><a href="https://my-music.site">Visit the site</a><a href="https://github.com/BrandonHfx/brandonhfx.github.io">Source</a></div>
+    </article>
+
+  </section>
+
+  <h2 id="more-projects">More projects</h2>
+  <section class="projects" aria-label="Other projects">
+    <article class="card">
+      <h3>TasteRecs</h3>
+      <p>A taste-based recommendation tool for my-music.site, packaged as a Windows executable.</p>
+      <div class="stack"><span>Python</span><span>Windows</span></div>
+      <div class="links"><a href="https://github.com/BrandonHfx/TasteRecs">Source on GitHub</a></div>
+    </article>
+    <article class="card">
+      <h3>Python utilities</h3>
+      <p>A bingo card generator and an Imgur image downloader.</p>
+      <div class="stack"><span>Python</span><span>Pillow</span></div>
+      <div class="links"><a href="https://github.com/BrandonHfx/Bingo">Bingo</a><a href="https://github.com/BrandonHfx/ImgurDownloader">Imgur downloader</a></div>
+    </article>
+  </section>
+
+  <h2 id="experience">Experience</h2>
+  <section class="timeline">
+    <article class="job">
+      <div class="job-head"><h3>Full-Stack Engineer (Owner, Self-Employed)</h3><span class="when">Jan 2019 – Sep 2025</span></div>
+      <p class="org">Nova Scotia</p>
+      <ul>
+        <li>Designed and maintained full-stack multiplayer game servers (Garry's Mod, Minecraft) for 200+ concurrent users.</li>
+        <li>Ran AWS compute and database infrastructure for high availability.</li>
+        <li>Operated public servers for 100–300 players, including uptime, moderation, and a moderator team.</li>
+      </ul>
+    </article>
+    <article class="job">
+      <div class="job-head"><h3>Service Technician</h3><span class="when">Sep 2023 – Present</span></div>
+      <p class="org">Coffee Tech Services, Dartmouth, NS</p>
+      <ul>
+        <li>Troubleshoot hardware and system faults, reducing repeat service calls by 80%.</li>
+        <li>Ran preventive maintenance schedules across 100 deployments.</li>
+        <li>Install and validate new systems to specification, train clients and staff, and write technical documentation.</li>
+      </ul>
+    </article>
+  </section>
+
+  <h2 id="skills">Skills</h2>
+  <section class="skills">
+    <div class="card skill-group">
+      <h4>Languages</h4>
+      <div class="chips"><span>Python</span><span>JavaScript</span><span>TypeScript</span><span>Lua</span><span>Java</span><span>SQL</span><span>HTML</span><span>CSS</span></div>
+    </div>
+    <div class="card skill-group">
+      <h4>Tools and platforms</h4>
+      <div class="chips"><span>React</span><span>Vite</span><span>Supabase</span><span>MySQL</span><span>Redis</span><span>AWS</span><span>Git</span></div>
+    </div>
+  </section>
+
+  <footer>Made by Brandon Sears · <a href="https://github.com/BrandonHfx">github.com/BrandonHfx</a></footer>
+</main>
+
+</body>
+</html>
