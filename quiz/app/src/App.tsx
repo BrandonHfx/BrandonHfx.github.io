@@ -21,14 +21,16 @@ export default function App() {
         </nav>
       </header>
 
-      <main className="wrap">
-        <section className="hero">
-          <span className="pill">Live quiz</span>
-          <h1>XQuizIt</h1>
-          <p className="muted">
-            The host runs the quiz from their own browser. Players join from any device with the room link and password.
-          </p>
-        </section>
+      <main className={view === 'home' ? 'wrap' : 'wrap wide'}>
+        {view === 'home' && (
+          <section className="hero">
+            <span className="pill">Live quiz</span>
+            <h1>XQuizIt</h1>
+            <p className="muted">
+              The host runs the quiz from their own browser. Players join from any device: pick an open room, or use a link or code.
+            </p>
+          </section>
+        )}
 
         {view === 'home' && (
           <div className="choice-grid">
@@ -38,7 +40,7 @@ export default function App() {
             </button>
             <button className="choice" onClick={() => setView('join')}>
               <strong>Join a quiz</strong>
-              <span>Enter a room code, your name and the password.</span>
+              <span>Pick an open room, or enter a link or code.</span>
             </button>
           </div>
         )}

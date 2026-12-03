@@ -34,3 +34,43 @@ export function randomCode(length = 6): string {
   for (const b of bytes) code += CODE_ALPHABET[b % CODE_ALPHABET.length]
   return code
 }
+
+// Public room list, served by the same Worker
+const RELAY_HTTP = RELAY_URL.replace(/^wss:/, 'https:')
+
+export type PublicRoom = {
+  code: string
+  title: string
+  players: number
+  passwordProtected: boolean
+  updated: number
+}
+
+export async function listRooms(): Promise<PublicRoom[]> {
+  const res = await fetch(`${RELAY_HTTP}/rooms`)
+  if (!res.ok) throw new Error('Could not load open rooms right now.')
+  return (await res.json()) as PublicRoom[]
+}
+
+export function publishRoom(body: {
+  code: string
+  title: string
+  players: number
+  passwordProtected: boolean
+}): Promise<Response | undefined> {
+  return fetch(`${RELAY_HTTP}/rooms/publish`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    keepalive: true,
+  }).catch(() => undefined)
+}
+
+export function unpublishRoom(code: string): Promise<Response | undefined> {
+  return fetch(`${RELAY_HTTP}/rooms/unpublish`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code }),
+    keepalive: true,
+  }).catch(() => undefined)
+}
