@@ -12,7 +12,7 @@ The personal site. hosted on GitHub Pages at [my-music.site](https://my-music.si
 | `autocalc.html` | Weapon stat parser that recalculates RPM. |
 | `gods.html`, `legacygods.html` | Random character picker. |
 | `gallery.html`, `market.html`, `inventory.html` | Item grids with sorting, search, and a lightbox. |
-| `music.html` | Music ratings dashboard (see below). |
+| `crate.html` (served at /crate; `music.html` redirects there) | CRate ratings dashboard (see below). |
 | `ToS.html`, `pp.html` | Terms of Service and privacy policy. |
 
 The static pages are self-contained HTML with a shared `style.css`. There's no build step: the folder can be served as-is.
@@ -25,7 +25,7 @@ The static pages are self-contained HTML with a shared `style.css`. There's no b
 - **Random character picker.** Spins through a list and stops on one.
 - **Item grids.** Load item data from a remote source and sort, search, and preview items in a lightbox. Requests go through a public CORS proxy because the source doesn't allow direct browser access.
 
-## Music ratings (`music.html`)
+## Music ratings (`crate.html`)
 
 A dashboard for songs rated in Spotify. A Spicetify extension (see the `spicetify-salt-music` repository) exports ratings as JSON, and this page displays them.
 
@@ -49,7 +49,7 @@ The export is an array of rating groups from 0 to 5 in half-star steps. Each gro
 
 ### Configuration
 
-Near the top of the script in `music.html`, set:
+Near the top of the script in `crate.html`, set:
 
 - `RATINGS_GIST`: the Gist ID and filename.
 - `GOOGLE_FORM`: the form URL and the entry ID for the link field.
