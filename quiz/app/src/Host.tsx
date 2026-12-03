@@ -387,7 +387,6 @@ function kickPlayer(L: Live, name: string, silent: boolean) {
   })
   syncChatAccess(L)
   publishListing(L)
-  notify()
 }
 
 // Shift+click on a removal line in chat lets that name rejoin
@@ -399,7 +398,6 @@ function liftKick(L: Live, index: number) {
   L.chat = L.chat.map((l, i) => (i === index ? { ...l, text: `${name} can rejoin`, kick: { name, silent, lifted: true } } : l))
   if (!silent) addChat(L, { name: '', text: `${name} was allowed back in`, system: true, scope: 'all' })
   publishListing(L)
-  notify()
 }
 
 function setScore(L: Live, name: string, score: number) {
