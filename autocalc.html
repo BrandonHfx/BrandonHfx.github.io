@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Upload a screenshot to read weapon stats with in-browser OCR.">
+<link rel="canonical" href="https://my-music.site/autocalc">
 <title>Weapon OCR Simulator</title>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -83,7 +86,7 @@ button{
   <input id="imgur" placeholder="Paste Imgur link and press Enter">
 </div>
 
-<img id="preview">
+<img id="preview" alt="Preview of the uploaded screenshot">
 
 <button id="run">Run OCR</button>
 <div id="status"></div>
