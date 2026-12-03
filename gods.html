@@ -1,180 +1,99 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Random Character Picker</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Random god picker for SMITE 1 and SMITE 2, with icons and voicelines.">
+<link rel="icon" type="image/x-icon" href="profile.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
+<title>God Picker | SMITE 1 &amp; 2</title>
 <style>
-  body {
-    background-color: #121212;
-    color: #00fa9a;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    flex-direction: column;
-    margin: 0;
-  }
-  button {
-    background-color: #00fa9a;
-    color: #121212;
-    border: none;
-    padding: 1em 2em;
-    font-size: 1.2em;
-    border-radius: 10px;
-    cursor: pointer;
-    margin-top: 20px;
-  }
-  button:hover {
-    background-color: #00c98b;
-  }
-  .slot-container {
-    height: 5em;
-    overflow: hidden;
-    width: 220px;
-    border: 2px solid #00fa9a;
-    margin-top: 30px;
-    position: relative;
-  }
-  .slot {
-    display: flex;
-    flex-direction: column;
-    will-change: transform;
-  }
-  .slot-item {
-    height: 5em;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-shadow: 1px 1px 2px black;
-    user-select: none;
-    font-weight: 400;
-    color: #00fa9a;
-    transition: color 0.3s, background-color 0.3s;
-    padding: 0 8px;
-    box-sizing: border-box;
-  }
-  .slot-item > div:first-child {
-    font-size: 1.8em;
-    font-weight: 700;
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-bottom: 0.3em;
-  }
-  .aspect-line {
-    font-size: 1.1em;
-    color: #00fa9a;
-    font-weight: 400;
-    line-height: 1;
-    user-select: none;
-  }
-  /* Flash animation: text color toggles black/teal, background and glow fade in/out */
-  .highlight {
-    animation: flash 1s ease-in-out 2;
-  }
-  @keyframes flash {
-    0%, 100% {
-      background-color: transparent;
-      color: #00fa9a;
-      box-shadow: none;
-    }
-    50% {
-      background-color: #00fa9a;
-      color: #121212;
-      box-shadow: 0 0 20px 8px #00fa9a;
-    }
-  }
+:root{--bg:#0b0712;--panel:#130d1d;--panel2:#191025;--border:#2c1c3d;--purple:#9b5cff;--purple2:#7c3aed;--text:#f4effa;--muted:#a99eb6;--accent-soft:#d9c7ff;--shadow:0 18px 60px #00000059;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(60rem 34rem at 15% -10%,#9b5cff33,transparent 60%),radial-gradient(44rem 30rem at 105% 0%,#7c3aed26,transparent 60%),var(--bg);background-attachment:fixed;display:flex;justify-content:center;align-items:flex-start;padding:48px 18px 80px}
+a{color:var(--accent-soft)}
+.wrap{width:100%;max-width:720px}
+h1{margin:0;font-size:40px;letter-spacing:-.04em;background:linear-gradient(90deg,#fff,#d4bbff 55%,#9b5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin:6px 0 24px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.mode{background:#171021;border:1px solid var(--border);color:var(--text);border-radius:12px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;transition:border-color .2s,background-color .2s}
+.mode:hover{border-color:#6f42a8}
+.mode[aria-pressed="true"]{background:linear-gradient(135deg,var(--purple2),var(--purple));border-color:transparent;color:#fff}
+.count{color:var(--muted);font-size:13px;margin-left:auto;align-self:center}
+.window{height:150px;border-radius:16px;border:1px solid var(--border);background:#0f0a17;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.window .roll{font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--accent-soft);text-align:center;padding:0 16px;transition:opacity .08s}
+.result{display:none;gap:18px;align-items:center;margin-top:18px;background:linear-gradient(135deg,#191026,#110b18);border:1px solid var(--border);border-radius:18px;padding:18px}
+.result.show{display:flex;animation:pop .45s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.icon{width:104px;height:104px;border-radius:18px;object-fit:cover;background:#241633;border:1px solid var(--border);flex:none;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:var(--accent-soft)}
+.info{min-width:0;flex:1}
+.info h2{margin:0 0 6px;font-size:28px;letter-spacing:-.03em}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;border:1px solid #4a2c72;background:#22133a;color:var(--accent-soft)}
+.voice{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{background:linear-gradient(135deg,var(--purple2),var(--purple));color:#fff;border:none;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;transition:transform .15s var(--ease),opacity .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.ghost{background:#171021;border:1px solid var(--border);color:var(--text)}
+.note{color:var(--muted);font-size:13px}
+.pick{width:100%;margin-top:18px;padding:16px;font-size:17px}
+.list-head{display:flex;justify-content:space-between;align-items:center;margin:28px 0 10px;gap:10px;flex-wrap:wrap}
+.list-head h3{margin:0;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-soft)}
+.search{background:#171021;border:1px solid var(--border);color:var(--text);border-radius:12px;padding:9px 12px;font:inherit;width:200px;outline:none}
+.search:focus{border-color:var(--purple);box-shadow:0 0 0 3px #9b5cff26}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:420px;overflow:auto;padding:2px}
+.cell{display:flex;gap:8px;align-items:center;background:#160f20;border:1px solid var(--border);border-radius:12px;padding:7px;cursor:pointer;color:var(--text);font:inherit;text-align:left;transition:border-color .2s,background-color .2s}
+.cell:hover{border-color:#6f42a8;background:#1d1329}
+.cell img,.cell .mini{width:34px;height:34px;border-radius:9px;object-fit:cover;background:#241633;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--accent-soft)}
+.cell span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+footer{color:#756b80;text-align:center;font-size:12px;margin-top:30px}
+@media(max-width:560px){.result{flex-direction:column;align-items:flex-start}.icon{width:88px;height:88px}h1{font-size:32px}.search{width:100%}}
 </style>
 </head>
 <body>
-<h1>Random Character Picker</h1>
-<button id="spin-button" onclick="spinCharacter()">Pick a Character</button>
-<div class="slot-container">
-  <div id="slot" class="slot"></div>
-</div>
+<main class="wrap">
+  <h1>God Picker</h1>
+  <p class="sub">Random god for SMITE 1, SMITE 2, or both. Icons and voicelines load when their files are present.</p>
 
-<script>
-  const verticalPadding = 6;
-
-  const characters = [
-    "Achilles", "Agni", "Aladdin", "Amaterasu", "Anhur", "Anubis", "Aphrodite", "Apollo", "Ares", "Artemis",
-    "Athena", "Awilix", "Bacchus", "Baron Samedi", "Bellona", "Cabrakan", "Cerberus", "Cernunnos", "Chaac",
-    "Cupid", "Danzaburou", "Fenrir", "Ganesha", "Geb", "Guan Yu", "Hades", "Hecate", "Hercules", "Hua Mulan",
-    "Hun Batz", "Izanami", "Jing Wei", "Kali", "Khepri", "Kukulkan", "Loki", "Medusa", "Merlin", "Mordred",
-    "Neith", "Nemesis", "Nu Wa", "Odin", "Pele", "Poseidon", "Princess Bari", "Ra", "Rama", "Scylla", "Sobek",
-    "Sol", "Susano", "Thanatos", "The Morrigan", "Thor", "Ullr", "Vulcan", "Yemoja", "Ymir", "Zeus"
-  ];
-
-  function spinCharacter() {
-  const button = document.getElementById('spin-button');
-  const slot = document.getElementById('slot');
-  button.disabled = true;
-
-  document.querySelectorAll('.slot-item.highlight').forEach(el => {
-    el.classList.remove('highlight');
-    void el.offsetWidth; // reflow to restart animation
-  });
-
-  slot.innerHTML = '';
-  slot.style.transition = 'none';
-  slot.style.transform = 'translateY(0px)';
-
-  const spinList = [];
-  for (let i = 0; i < 30; i++) {
-    const char = characters[Math.floor(Math.random() * characters.length)];
-    const aspect = Math.random() < 0.5 ? 'Aspect ❌' : 'Aspect ⚡';
-    spinList.push(`
-      <div class="slot-item">
-        <div>${char}</div>
-        <div class="aspect-line">${aspect}</div>
-      </div>
-    `);
-  }
-  const finalChar = characters[Math.floor(Math.random() * characters.length)];
-  const finalAspect = Math.random() < 0.5 ? 'Aspect ❌' : 'Aspect ⚡';
-  spinList.push(`
-    <div class="slot-item final-item">
-      <div>${finalChar}</div>
-      <div class="aspect-line">${finalAspect}</div>
+  <section class="panel" aria-label="Picker">
+    <div class="modes" role="group" aria-label="Game">
+      <button class="mode" data-mode="both" aria-pressed="true">Both</button>
+      <button class="mode" data-mode="smite2" aria-pressed="false">SMITE 2</button>
+      <button class="mode" data-mode="smite1" aria-pressed="false">SMITE 1</button>
+      <span class="count" id="count"></span>
     </div>
-  `);
 
-  slot.innerHTML = spinList.join('');
+    <div class="window" aria-live="polite"><div class="roll" id="roll">Pick a god</div></div>
 
-  const itemHeight = slot.querySelector('.slot-item').offsetHeight;
-  const containerHeight = document.querySelector('.slot-container').offsetHeight;
-  const targetOffset = itemHeight * (spinList.length - 1);
-  const centeredOffset = targetOffset - Math.floor((containerHeight - itemHeight) / 2) + verticalPadding;
+    <button class="btn pick" id="pick">Pick a god</button>
 
-  requestAnimationFrame(() => {
-    slot.style.transition = 'transform 3.5s cubic-bezier(0.25, 1, 0.5, 1)';
-    slot.style.transform = `translateY(-${centeredOffset}px)`;
-  });
+    <div class="result" id="result" aria-live="polite">
+      <div class="icon" id="icon">?</div>
+      <div class="info">
+        <h2 id="name"></h2>
+        <div class="tags" id="tags"></div>
+        <div class="voice">
+          <button class="btn ghost" id="play" disabled>Play voiceline</button>
+          <span class="note" id="voiceNote"></span>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  setTimeout(() => {
-    const finalItem = document.querySelector('.final-item');
-    if (finalItem) {
-      finalItem.classList.add('highlight');
-      
-      // Play corresponding .ogg sound based on god name
-      const godName = finalItem.querySelector('div:first-child').textContent;
-      // Sanitize godName for filename if needed (remove spaces, etc.)
-      const filename = 'Sounds/' + godName.replace(/ /g, '') + '.ogg';
+  <div class="list-head">
+    <h3>All gods</h3>
+    <input class="search" id="search" type="search" placeholder="Search gods" aria-label="Search gods">
+  </div>
+  <div class="grid" id="grid"></div>
 
-      const audio = new Audio(filename);
-      audio.play().catch(e => {
-        console.warn(`Could not play sound file: ${filename}`, e);
-      });
-    }
-    button.disabled = false;
-  }, 3700);
-}
+  <div class="nav"><a class="btn ghost" href="/portfolio.html">Home</a></div>
+  <footer>Icons and voicelines are not included. Files go in <code>icons/</code> and <code>voicelines/</code>; see the notes in each folder.</footer>
+</main>
 
-</script>
 <!-- ms-home:start -->
 <style>
 .ms-home{position:fixed;right:18px;bottom:18px;z-index:2147483000;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid #4a2c72;background:linear-gradient(135deg,#7c3aed,#9b5cff);color:#fff;font:700 14px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;box-shadow:0 12px 30px #0009;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
@@ -184,5 +103,182 @@
 </style>
 <a class="ms-home" href="/portfolio.html" aria-label="Back to home">&#8962; Home</a>
 <!-- ms-home:end -->
+<script>
+const SMITE2 = ["Achilles", "Agni", "Aladdin", "Amaterasu", "Anhur", "Anubis", "Aphrodite", "Apollo", "Ares", "Artemis", "Athena", "Awilix", "Bacchus", "Baron Samedi", "Bellona", "Cabrakan", "Cerberus", "Cernunnos", "Chaac", "Cupid", "Danzaburou", "Fenrir", "Ganesha", "Geb", "Guan Yu", "Hades", "Hecate", "Hercules", "Hua Mulan", "Hun Batz", "Izanami", "Jing Wei", "Kali", "Khepri", "Kukulkan", "Loki", "Medusa", "Merlin", "Mordred", "Neith", "Nemesis", "Nu Wa", "Odin", "Pele", "Poseidon", "Princess Bari", "Ra", "Rama", "Scylla", "Sobek", "Sol", "Susano", "Thanatos", "The Morrigan", "Thor", "Ullr", "Vulcan", "Yemoja", "Ymir", "Zeus"];
+const SMITE1 = ["King Arthur", "Lancelot", "Merlin", "Morgan Le Fay", "Gilgamesh", "Ishtar", "Tiamat", "Artio", "Cernunnos", "Cliodhna", "Cu Chulainn", "The Morrigan", "Ao Kuang", "Chang'e", "Da Ji", "Erlang Shen", "Guan Yu", "He Bo", "Hou Yi", "Jing Wei", "Mulan", "Ne Zha", "Nu Wa", "Sun Wukong", "Xing Tian", "Yu Huang", "Zhong Kui", "Anhur", "Anubis", "Bastet", "Eset", "Geb", "Horus", "Khepri", "Neith", "Nut", "Osiris", "Ra", "Serqet", "Set", "Sobek", "Thoth", "Cthulhu", "Achilles", "Aphrodite", "Apollo", "Arachne", "Ares", "Artemis", "Athena", "Atlas", "Cerberus", "Charon", "Charybdis", "Chiron", "Chronos", "Hades", "Hera", "Martichoras", "Medusa", "Nemesis", "Nike", "Persephone", "Poseidon", "Scylla", "Thanatos", "Zeus", "Agni", "Bakasura", "Ganesha", "Kali", "Kumbhakarna", "Rama", "Ravana", "Shiva", "Vamana", "Amaterasu", "Bake Kujira", "Danzaburou", "Hachiman", "Izanami", "Kuzenbo", "Raijin", "Susano", "Tsukuyomi", "Ah Muzen Cab", "Ah Puch", "Awilix", "Cabrakan", "Camazotz", "Chaac", "Hun Batz", "Ix Chel", "Kukulkan", "Xbalanque", "Fafnir", "Fenrir", "Freya", "Heimdallr", "Hel", "Jormungandr", "Loki", "Odin", "Ratatoskr", "Skadi", "Sol", "Surtr", "Thor", "Tyr", "Ullr", "Ymir", "Maui", "Pele", "Bacchus", "Bellona", "Cupid", "Discordia", "Hercules", "Janus", "Mercury", "Nox", "Sylvanus", "Terra", "Vulcan", "Baba Yaga", "Chernobog", "Baron Samedi", "Maman Brigitte", "Olorun", "Yemoja"];
+
+// Merge both rosters into one list, flagging which game each god is in
+const roster = new Map();
+for (const n of SMITE2) roster.set(n, { name: n, s2: true, s1: false });
+for (const n of SMITE1) {
+  const g = roster.get(n) || { name: n, s2: false, s1: false };
+  g.s1 = true;
+  roster.set(n, g);
+}
+const ALL = [...roster.values()].sort((a, b) => a.name.localeCompare(b.name));
+
+const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const initials = (n) => n.split(/[\s()]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+const voiceCandidates = (n) => [
+  "voicelines/" + slug(n) + ".ogg",
+  "Sounds/" + n.replace(/ /g, "") + ".ogg",
+];
+const iconCandidates = (n) => ["icons/" + slug(n) + ".png", "icons/" + slug(n) + ".jpg"];
+
+let mode = new URLSearchParams(location.search).get("mode") || "both";
+let current = null;
+let busy = false;
+let audio = null;
+
+function pool() {
+  if (mode === "smite2") return ALL.filter(g => g.s2);
+  if (mode === "smite1") return ALL.filter(g => g.s1);
+  return ALL;
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll(".mode").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+  document.getElementById("count").textContent = pool().length + " gods";
+  renderGrid();
+}
+
+// Try a list of URLs in order; call done(url) with the first that loads, or done(null)
+function firstLoading(urls, kind, done) {
+  let i = 0;
+  const next = () => {
+    if (i >= urls.length) return done(null);
+    const url = urls[i++];
+    if (kind === "image") {
+      const img = new Image();
+      img.onload = () => done(url);
+      img.onerror = next;
+      img.src = url;
+    } else {
+      const a = new Audio();
+      a.preload = "metadata";
+      a.oncanplaythrough = () => done(url);
+      a.onerror = next;
+      a.src = url;
+    }
+  };
+  next();
+}
+
+function showIcon(g) {
+  const box = document.getElementById("icon");
+  box.innerHTML = "";
+  box.textContent = initials(g.name);
+  firstLoading(iconCandidates(g.name), "image", (url) => {
+    if (!url || current !== g) return;
+    const img = new Image();
+    img.src = url;
+    img.alt = g.name;
+    img.className = "icon";
+    img.style.width = "104px";
+    img.style.height = "104px";
+    box.replaceWith(img);
+    img.id = "icon";
+  });
+}
+
+function setVoice(g) {
+  const btn = document.getElementById("play");
+  const note = document.getElementById("voiceNote");
+  btn.disabled = true;
+  note.textContent = "Checking for voiceline…";
+  firstLoading(voiceCandidates(g.name), "audio", (url) => {
+    if (current !== g) return;
+    if (!url) {
+      note.textContent = "No voiceline file yet.";
+      btn.disabled = true;
+      return;
+    }
+    note.textContent = "";
+    btn.disabled = false;
+    btn.onclick = () => {
+      if (audio) audio.pause();
+      audio = new Audio(url);
+      audio.play().catch(() => { note.textContent = "Could not play this file."; });
+    };
+  });
+}
+
+function reveal(g) {
+  current = g;
+  const res = document.getElementById("result");
+  document.getElementById("name").textContent = g.name;
+  const tags = document.getElementById("tags");
+  tags.innerHTML = "";
+  if (g.s2) tags.insertAdjacentHTML("beforeend", '<span class="tag">SMITE 2</span>');
+  if (g.s1) tags.insertAdjacentHTML("beforeend", '<span class="tag">SMITE 1</span>');
+  // Reset the icon slot, then load the icon and voiceline for this god
+  const icon = document.getElementById("icon");
+  if (icon.tagName !== "DIV") {
+    const div = document.createElement("div");
+    div.className = "icon"; div.id = "icon";
+    icon.replaceWith(div);
+  }
+  showIcon(g);
+  setVoice(g);
+  res.classList.add("show");
+}
+
+function pick() {
+  if (busy) return;
+  const list = pool();
+  if (!list.length) return;
+  busy = true;
+  const btn = document.getElementById("pick");
+  const roll = document.getElementById("roll");
+  btn.disabled = true;
+  const final = list[Math.floor(Math.random() * list.length)];
+  const frames = 22;
+  let step = 0;
+  const tick = () => {
+    step++;
+    const g = step < frames ? list[Math.floor(Math.random() * list.length)] : final;
+    roll.textContent = g.name;
+    if (step < frames) {
+      setTimeout(tick, 40 + step * 12);
+    } else {
+      busy = false;
+      btn.disabled = false;
+      btn.textContent = "Pick another";
+      reveal(final);
+    }
+  };
+  tick();
+}
+
+function renderGrid() {
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  pool().filter(g => g.name.toLowerCase().includes(q)).forEach(g => {
+    const b = document.createElement("button");
+    b.className = "cell";
+    b.type = "button";
+    b.title = g.name;
+    const m = document.createElement("span");
+    m.className = "mini";
+    m.textContent = initials(g.name);
+    const t = document.createElement("span");
+    t.textContent = g.name;
+    b.append(m, t);
+    b.onclick = () => {
+      document.getElementById("roll").textContent = g.name;
+      reveal(g);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    grid.appendChild(b);
+  });
+}
+
+document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+document.getElementById("pick").addEventListener("click", pick);
+document.getElementById("search").addEventListener("input", renderGrid);
+setMode(["both","smite1","smite2"].includes(mode) ? mode : "both");
+</script>
 </body>
 </html>
