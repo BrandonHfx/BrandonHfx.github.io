@@ -13,7 +13,7 @@ DRY_RUN = os.environ.get("DRY_RUN") == "1"   # testing: print messages instead o
 
 GOLD = 0xEEBA47     # messages with 4.5+ ratings, matches the gold badges on the site
 NEUTRAL = 0x9B5DFD  # everything else, the site's purple brand accent
-SITE_NAME = "Salt & Vi Chips"
+SITE_NAME = "Salt"
 MAX_CHARS = 4000    # keeps each message well under Discord's 6000-character embed limit
 
 
