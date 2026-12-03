@@ -80,9 +80,10 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:var(--acce
 .platform span.handle{color:var(--muted);font-size:13px;word-break:break-all}
 @media(max-width:640px){.tool:hover{border-color:#6f42a8;transform:translateY(-2px);background:#171024;text-decoration:none;color:#fff}
 .tool strong{font-size:15px}
-.tool span{color:var(--muted);font-size:12.5px}
+.tool span{color:var(--muted);font-size:12.5px}}
 .tool-logo{width:56px;height:56px;margin:-4px 0 2px -6px}
-.proj-logo{width:28px;height:28px;vertical-align:-5px;margin-right:9px}
+.with-logo{display:flex;align-items:center;gap:10px}
+.proj-logo{width:30px;height:30px;flex:none;margin:0}
 @media(max-width:900px){.tools{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.tools{grid-template-columns:1fr}}
 footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
@@ -159,7 +160,7 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
 
     <article class="card">
       <div class="meta"><span class="pill live">Live site</span><span>Music</span></div>
-      <h3><img class="proj-logo" src="/brand/crate.png" alt="" width="28" height="28">CRate</h3>
+      <h3 class="with-logo"><img class="proj-logo" src="/brand/crate.png" alt="" width="28" height="28">CRate</h3>
       <p>The ratings dashboard and album browser on my-music.site, built from my own Spotify ratings, with top picks, playlists and an RPM calculator.</p>
       <div class="stack"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>GitHub Pages</span></div>
       <div class="links"><a href="/crate">Open CRate</a><a href="https://github.com/BrandonHfx/brandonhfx.github.io">Source</a></div>
@@ -167,7 +168,7 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
 
     <article class="card">
       <div class="meta"><span class="pill live">Web app</span><span>Games</span></div>
-      <h3><img class="proj-logo" src="/brand/xquizit.png" alt="" width="28" height="28">XQuizIt</h3>
+      <h3 class="with-logo"><img class="proj-logo" src="/brand/xquizit.png" alt="" width="28" height="28">XQuizIt</h3>
       <p>Host live quiz rooms from your own browser. Write questions with optional images, share a room link, or list the room as open or password-protected, and score answers as players submit them. No accounts or database are needed.</p>
       <div class="stack"><span>React</span><span>TypeScript</span><span>Vite</span><span>WebSockets</span><span>Cloudflare Workers</span></div>
       <div class="links"><a href="/quiz">Open the quiz</a><a href="https://github.com/BrandonHfx/BrandonHfx.github.io/tree/main/quiz/app">Source</a></div>
