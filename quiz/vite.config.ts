@@ -1,24 +1,8 @@
-import path from "path"
-import react from "@vitejs/plugin-react"
-import { defineConfig } from "vite"
-import sourceIdentifierPlugin from 'vite-plugin-source-info'
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
 
-const isProd = process.env.BUILD_MODE === 'prod'
+// Relative asset paths so the built app works from any folder on the site
 export default defineConfig({
-  // Relative asset paths so the build works from any folder, not only the domain root
   base: './',
-  plugins: [
-    react(), 
-    sourceIdentifierPlugin({
-      enabled: !isProd,
-      attributePrefix: 'data-matrix',
-      includeProps: true,
-    })
-  ],
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
-  },
+  plugins: [react()],
 })
-
