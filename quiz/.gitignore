@@ -1,0 +1,5 @@
+
+# Local environment (Supabase settings)
+.env
+.env.*
+!.env.example

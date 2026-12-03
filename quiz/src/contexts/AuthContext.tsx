@@ -1,3 +1,4 @@
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/supabase'
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react'
 
 interface Host {
@@ -37,12 +38,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (username: string, password: string) => {
     setLoading(true)
     try {
-      const response = await fetch('https://bkkxqycigwahyoxtpolz.supabase.co/functions/v1/host-auth', {
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/host-auth`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'apikey': 'REMOVED-SECRET',
-          'Authorization': 'Bearer REMOVED-SECRET'
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
         },
         body: JSON.stringify({
           action: 'login',
@@ -71,12 +72,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = async (username: string, password: string, fullName: string) => {
     setLoading(true)
     try {
-      const response = await fetch('https://bkkxqycigwahyoxtpolz.supabase.co/functions/v1/host-auth', {
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/host-auth`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'apikey': 'REMOVED-SECRET',
-          'Authorization': 'Bearer REMOVED-SECRET'
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
         },
         body: JSON.stringify({
           action: 'register',
