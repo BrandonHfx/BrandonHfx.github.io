@@ -11,7 +11,7 @@ export function connect(
   onMessage: (message: RelayMessage) => void,
   onClose: () => void,
 ): WebSocket {
-  const url = `${RELAY_URL}/room/${code}${asHost ? '?role=host' : ''}`
+  const url = `${RELAY_URL}/room/${encodeURIComponent(code)}${asHost ? '?role=host' : ''}`
   const ws = new WebSocket(url)
   ws.onmessage = (event) => {
     try {
