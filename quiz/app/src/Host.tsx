@@ -1,10 +1,14 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { Fragment, useEffect, useReducer, useRef, useState } from 'react'
 import { BoardGrid, Chat, PlayerList } from './components'
 import { connect, publishRoom, randomCode, RelayMessage, unpublishRoom } from './lib/relay'
-import { cleanImageUrl, downloadQuizFile, MAX_QUESTIONS, newId, parseQuizFile } from './lib/quizFile'
-import { BoardState, ChatLine, ChatMode, ChatScope, Question, QuizState, QuizStatus, ScoreRow } from './lib/types'
+import {
+  clampPoints, cleanImageUrl, downloadQuizFile, MAX_CATEGORIES, MAX_POINTS, MAX_QUESTIONS, MAX_ROWS,
+  newId, parseQuizFile,
+} from './lib/quizFile'
+import { BoardDraft, BoardState, ChatLine, ChatMode, ChatScope, Question, QuizState, QuizStatus, ScoreRow } from './lib/types'
 
-const DRAFT_KEY = 'xquizit.draft.v3'
+const DRAFT_KEY = 'xquizit.draft.v4'
+const LEGACY_DRAFT_KEY = 'xquizit.draft.v3'
 const HEARTBEAT_MS = 20000
 const CHAT_LIMIT = 200
 
@@ -26,12 +30,13 @@ const ACCESS_HELP: Record<Access, string> = {
   'link': 'Not listed. Only people with the link or code can find the room.',
 }
 
-// classic: questions in order. board: a Jeopardy-style grid by category.
+// classic: a list of questions. board: a Jeopardy-style grid.
 export type Format = 'classic' | 'board'
 
-type Draft = { title: string; questions: Question[] }
+type Draft = { title: string; format: Format; questions: Question[]; board: BoardDraft }
 type Entry = { name: string; score: number; online: boolean; socket: string }
-type Answer = { name: string; text: string; decision: null | 'correct' | 'wrong'; awarded: number }
+type Answer = { name: string; text: string; decision: null | 'correct' | 'partial' | 'wrong'; awarded: number }
+type ChatAccess = { open: boolean; reason: string; channel: ChatScope }
 
 // The open room. Kept in a ref so relay messages always see the current values.
 type Live = {
@@ -41,6 +46,7 @@ type Live = {
   access: Access
   chatMode: ChatMode
   mode: Format
+  categories: string[]
   used: Set<number> // board mode: tiles already played
   password: string
   ready: boolean
@@ -55,17 +61,91 @@ type Live = {
   timer: number | null
 }
 
+function emptyBoard(): BoardDraft {
+  return { categories: [], rowPoints: [], cells: [] }
+}
+
+function isBoard(v: unknown): v is BoardDraft {
+  if (!v || typeof v !== 'object') return false
+  const b = v as BoardDraft
+  return Array.isArray(b.categories) && Array.isArray(b.rowPoints) && Array.isArray(b.cells)
+}
+
 function loadDraft(): Draft {
   try {
     const raw = localStorage.getItem(DRAFT_KEY)
     if (raw) {
-      const parsed = JSON.parse(raw) as Draft
-      return { title: parsed.title ?? '', questions: Array.isArray(parsed.questions) ? parsed.questions : [] }
+      const p = JSON.parse(raw) as Partial<Draft>
+      return {
+        title: p.title ?? '',
+        format: p.format === 'board' ? 'board' : 'classic',
+        questions: Array.isArray(p.questions) ? p.questions : [],
+        board: isBoard(p.board) ? p.board : emptyBoard(),
+      }
+    }
+    const legacy = localStorage.getItem(LEGACY_DRAFT_KEY)
+    if (legacy) {
+      const p = JSON.parse(legacy) as { title?: string; questions?: Question[] }
+      return {
+        title: p.title ?? '',
+        format: 'classic',
+        questions: Array.isArray(p.questions) ? p.questions : [],
+        board: emptyBoard(),
+      }
     }
   } catch {
     // fall through to an empty draft
   }
-  return { title: '', questions: [] }
+  return { title: '', format: 'classic', questions: [], board: emptyBoard() }
+}
+
+function rowsOf(b: BoardDraft): number {
+  return b.rowPoints.length
+}
+
+function colsOf(b: BoardDraft): number {
+  return b.categories.length
+}
+
+function filledCount(b: BoardDraft): number {
+  return b.cells.filter((c) => c && c.prompt.trim()).length
+}
+
+// The question list the game plays, each with its column, row and category name
+function boardQuestions(b: BoardDraft): { questions: Question[]; categories: string[] } {
+  const cols = colsOf(b)
+  const categories = b.categories.map((c, i) => c.trim() || `Category ${i + 1}`)
+  const questions: Question[] = []
+  if (cols === 0) return { questions, categories }
+  b.cells.forEach((cell, i) => {
+    if (!cell || !cell.prompt.trim()) return
+    const col = i % cols
+    questions.push({
+      ...cell,
+      prompt: cell.prompt.trim(),
+      points: clampPoints(cell.points),
+      category: categories[col],
+      col,
+      row: Math.floor(i / cols),
+    })
+  })
+  return { questions, categories }
+}
+
+// Changing the board size keeps every cell that still fits
+function resizeBoard(prev: BoardDraft, rows: number, cols: number): BoardDraft {
+  const oldRows = rowsOf(prev)
+  const oldCols = colsOf(prev)
+  const categories = Array.from({ length: cols }, (_, c) => prev.categories[c] ?? `Category ${c + 1}`)
+  const rowPoints = Array.from({ length: rows }, (_, r) => prev.rowPoints[r] ?? clampPoints(10 * (r + 1)))
+  const cells: (Question | null)[] = []
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const keep = r < oldRows && c < oldCols
+      cells.push(keep ? (prev.cells[r * oldCols + c] ?? null) : null)
+    }
+  }
+  return { categories, rowPoints, cells }
 }
 
 function send(L: Live, message: object) {
@@ -82,19 +162,18 @@ function onlineCount(L: Live): number {
   return [...L.players.values()].filter((p) => p.online).length
 }
 
-// The board as players see it: categories in the order the questions first use them
+// The board as players see it, in the order the questions were built
 function boardOf(L: Live): BoardState {
-  const categories: string[] = []
-  const tiles = L.questions.map((q, index) => {
-    const name = (q.category ?? '').trim() || 'General'
-    let col = categories.indexOf(name)
-    if (col < 0) {
-      categories.push(name)
-      col = categories.length - 1
-    }
-    return { index, col, points: q.points, used: L.used.has(index) }
-  })
-  return { categories, tiles }
+  return {
+    categories: L.categories,
+    tiles: L.questions.map((q, index) => ({
+      index,
+      col: q.col ?? 0,
+      row: q.row ?? 0,
+      points: q.points,
+      used: L.used.has(index),
+    })),
+  }
 }
 
 function stateMessage(L: Live): { type: 'state' } & QuizState {
@@ -124,8 +203,6 @@ function channelOf(L: Live, name: string): ChatScope {
   if (L.status !== 'question') return 'all'
   return L.answers.some((a) => a.name === name && a.decision) ? 'answered' : 'waiting'
 }
-
-type ChatAccess = { open: boolean; reason: string; channel: ChatScope }
 
 function chatAccess(L: Live, name: string): ChatAccess {
   const channel = channelOf(L, name)
@@ -214,7 +291,14 @@ function handleMessage(L: Live, m: RelayMessage, notify: () => void) {
       ? { ...existing, online: true, socket: from }
       : { name, score: 0, online: true, socket: from })
     L.owners.set(from, name)
-    send(L, { type: 'join_result', to: from, ok: true, name, state: stateMessage(L), chat: L.chat.filter((l) => visibleTo(L, l, name)).slice(-50) })
+    send(L, {
+      type: 'join_result',
+      to: from,
+      ok: true,
+      name,
+      state: stateMessage(L),
+      chat: L.chat.filter((l) => visibleTo(L, l, name)).slice(-50),
+    })
     addChat(L, { name: '', text: `${name} ${existing ? 'rejoined' : 'joined'}`, system: true, scope: 'all' })
     syncChatAccess(L)
     publishListing(L)
@@ -228,7 +312,7 @@ function handleMessage(L: Live, m: RelayMessage, notify: () => void) {
       const p = L.players.get(name)
       if (p) p.online = false
       L.owners.delete(from)
-      addChat(L, { name: '', text: `${name} left`, system: true })
+      addChat(L, { name: '', text: `${name} left`, system: true, scope: 'all' })
       publishListing(L)
       notify()
     }
@@ -255,57 +339,38 @@ function handleMessage(L: Live, m: RelayMessage, notify: () => void) {
   }
 }
 
-function decide(L: Live, answer: Answer, decision: 'correct' | 'wrong', notify: () => void) {
+// Award any number of points for an answer, from 0 up to the question's points.
+// Changing an earlier award only moves the difference, so manual score edits are kept.
+function award(L: Live, answer: Answer, points: number, notify: () => void) {
   const p = L.players.get(answer.name)
   if (!p) return
-  const points = decision === 'correct' ? (L.questions[L.index]?.points ?? 0) : 0
-  p.score += points - answer.awarded // undo an earlier decision, then apply this one
-  answer.decision = decision
-  answer.awarded = points
-  if (p.online) send(L, { type: 'result', to: p.socket, correct: decision === 'correct', points })
+  const full = L.questions[L.index]?.points ?? 0
+  const pts = Math.max(0, Math.min(full, Math.round(points)))
+  p.score += pts - answer.awarded
+  answer.awarded = pts
+  answer.decision = pts === 0 ? 'wrong' : pts >= full ? 'correct' : 'partial'
+  if (p.online) {
+    send(L, { type: 'result', to: p.socket, correct: pts > 0, points: pts, partial: pts > 0 && pts < full })
+  }
   broadcastState(L)
   syncChatAccess(L)
   notify()
 }
 
+// Set a player's total directly, e.g. to fix a mistake or apply a penalty
+function setScore(L: Live, name: string, score: number) {
+  const p = L.players.get(name)
+  if (!p) return
+  p.score = Math.max(-9999, Math.min(9999, Math.round(score)))
+  broadcastState(L)
+}
+
 function statusLabel(L: Live): string {
   if (L.status === 'lobby') return 'Waiting to start'
+  if (L.status === 'board') return 'Pick a question'
   if (L.status === 'question') return `Question ${L.index + 1} of ${L.questions.length}`
   if (L.status === 'scores') return 'Scores'
-  if (L.status === 'board') return 'Pick a question'
   return 'Ended'
-}
-
-type IconName = 'up' | 'down' | 'duplicate' | 'delete'
-
-function Icon({ name }: { name: IconName }) {
-  return (
-    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      {name === 'up' && <path d="M12 19V5M5 12l7-7 7 7" />}
-      {name === 'down' && <path d="M12 5v14M19 12l-7 7-7-7" />}
-      {name === 'duplicate' && (<><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>)}
-      {name === 'delete' && (<><path d="M4 7h16M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" /></>)}
-    </svg>
-  )
-}
-
-// Shows the question the way players will see it. With an image, the question box
-// sits over the top of the image. Without one, the text is centred on the frame.
-function QuestionPreview({ prompt, imageUrl }: { prompt: string; imageUrl: string }) {
-  const image = cleanImageUrl(imageUrl)
-  const text = prompt.trim() || 'Your question appears here'
-  // Changing the text or image remounts the preview so the entrance animation replays
-  const key = `${image}|${text}`
-  return (
-    <div className="preview-wrap">
-      <span className="preview-label">Preview</span>
-      <div key={key} className={`qpreview ${image ? 'has-image' : 'text-only'}`}>
-        {image && <img className="qpreview-image" src={image} alt="" />}
-        <div className="qpreview-box">{text}</div>
-      </div>
-    </div>
-  )
 }
 
 function roomLink(code: string): string {
@@ -316,9 +381,10 @@ export function Host() {
   const [draft, setDraft] = useState<Draft>(loadDraft)
   const [access, setAccess] = useState<Access>('public-password')
   const [chatMode, setChatMode] = useState<ChatMode>('on')
-  const [format, setFormat] = useState<Format>('classic')
-  const [hostScope, setHostScope] = useState<ChatScope>('all')
   const [password, setPassword] = useState('')
+  const [editing, setEditing] = useState<number | null>(null) // board cell open in the dialog
+  const [resizing, setResizing] = useState(false)
+  const [hostScope, setHostScope] = useState<ChatScope>('all')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [copied, setCopied] = useState(false)
@@ -332,9 +398,15 @@ export function Host() {
 
   const L = live.current
 
-  // Editor actions
+  // Classic list actions
   function setTitle(title: string) {
     setDraft((d) => ({ ...d, title }))
+  }
+
+  function setFormat(format: Format) {
+    setDraft((d) => ({ ...d, format }))
+    setEditing(null)
+    setResizing(false)
   }
 
   function patchQuestion(id: string, patch: Partial<Question>) {
@@ -373,17 +445,105 @@ export function Host() {
     })
   }
 
+  // Board actions
+  function patchBoard(fn: (b: BoardDraft) => BoardDraft) {
+    setDraft((d) => ({ ...d, board: fn(d.board) }))
+  }
+
+  function setCategory(col: number, name: string) {
+    patchBoard((b) => ({ ...b, categories: b.categories.map((c, i) => (i === col ? name : c)) }))
+  }
+
+  // Sets the points for a whole row, including every question already in it
+  function setRowPoints(row: number, value: number) {
+    const pts = clampPoints(value)
+    patchBoard((b) => {
+      const cols = colsOf(b)
+      return {
+        ...b,
+        rowPoints: b.rowPoints.map((p, i) => (i === row ? pts : p)),
+        cells: b.cells.map((cell, i) => (cell && Math.floor(i / cols) === row ? { ...cell, points: pts } : cell)),
+      }
+    })
+  }
+
+  function patchCell(index: number, patch: Partial<Question>) {
+    patchBoard((b) => ({ ...b, cells: b.cells.map((cell, i) => (i === index && cell ? { ...cell, ...patch } : cell)) }))
+  }
+
+  // Clicking an empty slot creates its question, using the row's points
+  function openCell(index: number) {
+    patchBoard((b) => {
+      if (b.cells[index]) return b
+      const row = Math.floor(index / colsOf(b))
+      const cells = [...b.cells]
+      cells[index] = { id: newId(), prompt: '', imageUrl: '', points: b.rowPoints[row], answer: '' }
+      return { ...b, cells }
+    })
+    setEditing(index)
+  }
+
+  function removeCell(index: number) {
+    patchBoard((b) => ({ ...b, cells: b.cells.map((cell, i) => (i === index ? null : cell)) }))
+    setEditing(null)
+  }
+
+  // Dragging a question onto another slot moves it there, or swaps the two
+  function moveCell(from: number, to: number) {
+    patchBoard((b) => {
+      const cells = [...b.cells]
+      ;[cells[from], cells[to]] = [cells[to], cells[from]]
+      return { ...b, cells }
+    })
+  }
+
+  function resize(rows: number, cols: number) {
+    const b = draft.board
+    const oldCols = colsOf(b)
+    const dropped = b.cells.filter(
+      (cell, i) => cell && cell.prompt.trim() && (Math.floor(i / oldCols) >= rows || i % oldCols >= cols),
+    ).length
+    if (dropped > 0 && !confirm(`Shrinking the board removes ${dropped} question${dropped === 1 ? '' : 's'} with text. Continue?`)) {
+      return
+    }
+    setDraft((d) => ({ ...d, board: resizeBoard(d.board, rows, cols) }))
+    setResizing(false)
+    setEditing(null)
+  }
+
+  function clearAll() {
+    if (draft.format === 'board') {
+      if (!confirm('Remove every question from the board?')) return
+      patchBoard((b) => ({ ...b, cells: b.cells.map(() => null) }))
+    } else {
+      if (!confirm('Remove every question from this quiz?')) return
+      setDraft((d) => ({ ...d, questions: [] }))
+    }
+    setEditing(null)
+  }
+
+  // Import and export
   async function importFile(file: File) {
     try {
       const parsed = parseQuizFile(await file.text())
-      const room = MAX_QUESTIONS - draft.questions.length
-      const added = parsed.questions.slice(0, Math.max(0, room))
-      setDraft((d) => ({
-        title: d.title.trim() ? d.title : parsed.title,
-        questions: [...d.questions, ...added],
-      }))
+      if (draft.format === 'board') {
+        const incoming = parsed.board
+        if (!incoming) throw new Error('This file has no board. Switch to classic format to import its questions.')
+        if (filledCount(draft.board) > 0 && !confirm('Replace the current board with the one in this file?')) return
+        setDraft((d) => ({ ...d, title: d.title.trim() ? d.title : parsed.title, board: incoming }))
+        setNotice(`Imported a board with ${incoming.categories.length} categories.`)
+      } else {
+        if (parsed.board) throw new Error('This file is a board. Switch to board format to import it.')
+        const room = MAX_QUESTIONS - draft.questions.length
+        const added = parsed.questions.slice(0, Math.max(0, room))
+        setDraft((d) => ({
+          ...d,
+          title: d.title.trim() ? d.title : parsed.title,
+          questions: [...d.questions, ...added],
+        }))
+        setNotice(`Imported ${added.length} question${added.length === 1 ? '' : 's'}.`)
+      }
       setError('')
-      setNotice(`Imported ${added.length} question${added.length === 1 ? '' : 's'}.`)
     } catch (err) {
       setNotice('')
       setError(err instanceof Error ? err.message : 'Could not import that file.')
@@ -394,8 +554,12 @@ export function Host() {
 
   // Room actions
   function openRoom() {
-    if (draft.questions.length === 0) {
-      setError('Add at least one question first.')
+    const isBoardMode = draft.format === 'board'
+    const built = isBoardMode
+      ? boardQuestions(draft.board)
+      : { questions: draft.questions.map((q) => ({ ...q })), categories: [] as string[] }
+    if (built.questions.length === 0) {
+      setError(isBoardMode ? 'Add at least one question to the board first.' : 'Add at least one question first.')
       return
     }
     if (access === 'public-password' && password.length < 4) {
@@ -410,12 +574,13 @@ export function Host() {
       title: draft.title.trim() || 'Quiz',
       access,
       chatMode,
-      mode: format,
+      mode: draft.format,
+      categories: built.categories,
       used: new Set<number>(),
       password: access === 'public-password' ? password : '',
       ready: false,
       closed: false,
-      questions: draft.questions.map((q) => ({ ...q })),
+      questions: built.questions,
       status: 'lobby',
       index: -1,
       answers: [],
@@ -514,7 +679,13 @@ export function Host() {
 
   // Setup: the editor
   if (!L) {
+    const isBoardMode = draft.format === 'board'
+    const playable = isBoardMode ? boardQuestions(draft.board).questions : draft.questions
+    const total = playable.reduce((s, q) => s + q.points, 0)
+    const boardEmpty = rowsOf(draft.board) === 0
     const count = draft.questions.length
+    const editingCell = editing !== null ? draft.board.cells[editing] : null
+
     return (
       <div className="editor">
         <header className="editor-head">
@@ -522,11 +693,11 @@ export function Host() {
             onChange={(e) => setTitle(e.target.value)} maxLength={80} aria-label="Quiz title" />
           <div className="toolbar">
             <button className="btn-ghost" onClick={() => importInput.current?.click()}>Import</button>
-            <button className="btn-ghost" disabled={count === 0} onClick={() => downloadQuizFile(draft.title, draft.questions)}>
+            <button className="btn-ghost" disabled={playable.length === 0}
+              onClick={() => downloadQuizFile(draft.title, draft.questions, isBoardMode ? draft.board : undefined)}>
               Export
             </button>
-            <button className="btn-ghost" disabled={count === 0}
-              onClick={() => { if (confirm('Remove every question from this quiz?')) setDraft((d) => ({ ...d, questions: [] })) }}>
+            <button className="btn-ghost" disabled={count === 0 && filledCount(draft.board) === 0} onClick={clearAll}>
               Clear
             </button>
             <input ref={importInput} type="file" accept="application/json,.json" hidden
@@ -538,59 +709,85 @@ export function Host() {
           <p className={error ? 'banner bad' : 'banner good'}>{error || notice}</p>
         )}
 
-        <div className="qlist">
-          {count === 0 && (
-            <div className="empty">
-              <strong>No questions yet</strong>
-              <span className="muted">Add one, or import a quiz file you exported earlier.</span>
+        {isBoardMode ? (
+          boardEmpty || resizing ? (
+            <div className="board-setup">
+              <BoardSizePicker onPick={resize} />
+              {!boardEmpty && <button className="btn-ghost small-btn" onClick={() => setResizing(false)}>Cancel</button>}
             </div>
-          )}
-          {draft.questions.map((q, i) => (
-            <article className="qcard" key={q.id}>
-              <div className="qnum">{i + 1}</div>
-              <div className="qbody">
-                <input className="input flat qcategory" placeholder="Category (board mode)" value={q.category ?? ''} maxLength={30}
-                  onChange={(e) => patchQuestion(q.id, { category: e.target.value })} />
-                <input className="qprompt" placeholder="Type the question" value={q.prompt} maxLength={500}
-                  onChange={(e) => patchQuestion(q.id, { prompt: e.target.value })} />
-                <div className="qfields">
-                  <input className="input flat" placeholder="Image URL (optional)" value={q.imageUrl}
-                    onChange={(e) => patchQuestion(q.id, { imageUrl: e.target.value.trim() })} />
-                  <input className="input flat" placeholder="Answer (only you see this)" value={q.answer} maxLength={200}
-                    onChange={(e) => patchQuestion(q.id, { answer: e.target.value })} />
-                  <label className="points">
-                    <span>Points</span>
-                    <input className="input flat" type="number" min={1} max={100} value={q.points}
-                      onChange={(e) => patchQuestion(q.id, { points: Math.max(1, Math.min(100, Number(e.target.value) || 1)) })} />
-                  </label>
+          ) : (
+            <BoardEditor
+              board={draft.board}
+              onCategory={setCategory}
+              onRowPoints={setRowPoints}
+              onOpen={openCell}
+              onMove={moveCell}
+              onResize={() => setResizing(true)}
+            />
+          )
+        ) : (
+          <div className="qlist">
+            {count === 0 && (
+              <div className="empty">
+                <strong>No questions yet</strong>
+                <span className="muted">Add one, or import a quiz file you exported earlier.</span>
+              </div>
+            )}
+            {draft.questions.map((q, i) => (
+              <article className="qcard" key={q.id}>
+                <div className="qnum">{i + 1}</div>
+                <div className="qbody">
+                  <input className="qprompt" placeholder="Type the question" value={q.prompt} maxLength={500}
+                    onChange={(e) => patchQuestion(q.id, { prompt: e.target.value })} />
+                  <div className="qfields">
+                    <input className="input flat" placeholder="Image URL (optional)" value={q.imageUrl}
+                      onChange={(e) => patchQuestion(q.id, { imageUrl: e.target.value.trim() })} />
+                    <input className="input flat" placeholder="Answer (only you see this)" value={q.answer} maxLength={200}
+                      onChange={(e) => patchQuestion(q.id, { answer: e.target.value })} />
+                    <label className="points">
+                      <span>Points</span>
+                      <input className="input flat" type="number" min={1} max={MAX_POINTS} value={q.points}
+                        onChange={(e) => patchQuestion(q.id, { points: clampPoints(Number(e.target.value)) })} />
+                    </label>
+                  </div>
+                  <QuestionPreview prompt={q.prompt} imageUrl={q.imageUrl}
+                    onPromptChange={(text) => patchQuestion(q.id, { prompt: text })} />
                 </div>
-                <QuestionPreview prompt={q.prompt} imageUrl={q.imageUrl} />
-              </div>
-              <div className="qactions">
-                <button className="icon-btn" title="Move up" aria-label="Move up" disabled={i === 0} onClick={() => move(q.id, -1)}><Icon name="up" /></button>
-                <button className="icon-btn" title="Move down" aria-label="Move down" disabled={i === count - 1} onClick={() => move(q.id, 1)}><Icon name="down" /></button>
-                <button className="icon-btn" title="Duplicate" aria-label="Duplicate" onClick={() => duplicate(q.id)}><Icon name="duplicate" /></button>
-                <button className="icon-btn danger" title="Delete" aria-label="Delete" onClick={() => remove(q.id)}><Icon name="delete" /></button>
-              </div>
-            </article>
-          ))}
-          <button className="add-question" onClick={addQuestion} disabled={count >= MAX_QUESTIONS}>
-            + Add question
-          </button>
-        </div>
+                <div className="qactions">
+                  <button className="icon-btn" title="Move up" aria-label="Move up" disabled={i === 0} onClick={() => move(q.id, -1)}><Icon name="up" /></button>
+                  <button className="icon-btn" title="Move down" aria-label="Move down" disabled={i === count - 1} onClick={() => move(q.id, 1)}><Icon name="down" /></button>
+                  <button className="icon-btn" title="Duplicate" aria-label="Duplicate" onClick={() => duplicate(q.id)}><Icon name="duplicate" /></button>
+                  <button className="icon-btn danger" title="Delete" aria-label="Delete" onClick={() => remove(q.id)}><Icon name="delete" /></button>
+                </div>
+              </article>
+            ))}
+            <button className="add-question" onClick={addQuestion} disabled={count >= MAX_QUESTIONS}>
+              + Add question
+            </button>
+          </div>
+        )}
+
+        {editingCell && editing !== null && (
+          <CellDialog
+            cell={editingCell}
+            onPatch={(patch) => patchCell(editing, patch)}
+            onRemove={() => removeCell(editing)}
+            onClose={() => setEditing(null)}
+          />
+        )}
 
         <footer className="editor-foot">
           <div className="foot-info">
-            <div className="small">{count} question{count === 1 ? '' : 's'} · {draft.questions.reduce((s, q) => s + q.points, 0)} points total</div>
+            <div className="small">
+              {playable.length} question{playable.length === 1 ? '' : 's'} · {total} points total
+              {isBoardMode && !boardEmpty && (
+                <span className="muted"> · {rowsOf(draft.board) * colsOf(draft.board) - filledCount(draft.board)} empty slots</span>
+              )}
+            </div>
             <div className="muted small">{ACCESS_HELP[access]}</div>
           </div>
           <div className="foot-open">
-            <select className="input" value={access} onChange={(e) => setAccess(e.target.value as Access)} aria-label="Room type">
-              {(Object.keys(ACCESS_LABEL) as Access[]).map((a) => (
-                <option key={a} value={a}>{ACCESS_LABEL[a]}</option>
-              ))}
-            </select>
-            <select className="input" value={format} onChange={(e) => setFormat(e.target.value as Format)} aria-label="Format">
+            <select className="input" value={draft.format} onChange={(e) => setFormat(e.target.value as Format)} aria-label="Format">
               <option value="classic">Format: classic</option>
               <option value="board">Format: board</option>
             </select>
@@ -599,11 +796,16 @@ export function Host() {
               <option value="after-answer">Chat: after answer only</option>
               <option value="off">Chat: off</option>
             </select>
+            <select className="input" value={access} onChange={(e) => setAccess(e.target.value as Access)} aria-label="Room type">
+              {(Object.keys(ACCESS_LABEL) as Access[]).map((a) => (
+                <option key={a} value={a}>{ACCESS_LABEL[a]}</option>
+              ))}
+            </select>
             {access === 'public-password' && (
               <input className="input" type="password" placeholder="Room password (4+ characters)" value={password}
                 onChange={(e) => setPassword(e.target.value)} />
             )}
-            <button className="btn" disabled={count === 0} onClick={openRoom}>Open room</button>
+            <button className="btn" disabled={playable.length === 0} onClick={openRoom}>Open room</button>
           </div>
         </footer>
       </div>
@@ -668,7 +870,10 @@ export function Host() {
       </div>
 
       <div className="columns">
-        <PlayerList scores={scores} />
+        <aside className="host-left">
+          <PlayerList scores={scores} />
+          <ScoreEditor scores={scores} onSet={(name, s) => { setScore(L, name, s); bump() }} />
+        </aside>
 
         <main className="stage">
           {L.status === 'lobby' && (
@@ -698,8 +903,10 @@ export function Host() {
                   <li key={a.name} className={a.decision ? `decided-${a.decision}` : ''}>
                     <div className="answer-text"><strong>{a.name}</strong> {a.text || <em className="muted">(blank)</em>}</div>
                     <div className="answer-actions">
-                      <button className="btn-ghost small-btn" onClick={() => decide(L, a, 'correct', bump)}>Correct</button>
-                      <button className="btn-ghost small-btn" onClick={() => decide(L, a, 'wrong', bump)}>Wrong</button>
+                      {a.decision && <span className="awarded">+{a.awarded}</span>}
+                      <button className="btn-ghost small-btn" onClick={() => award(L, a, current.points, bump)}>Correct</button>
+                      <PartialAward max={current.points} onAward={(pts) => award(L, a, pts, bump)} />
+                      <button className="btn-ghost small-btn" onClick={() => award(L, a, 0, bump)}>Wrong</button>
                     </div>
                   </li>
                 ))}
@@ -764,6 +971,292 @@ function Leaderboard({ scores }: { scores: ScoreRow[] }) {
           </li>
         ))}
       </ol>
+    </div>
+  )
+}
+
+// Partial credit: a points box and an award button
+function PartialAward({ max, onAward }: { max: number; onAward: (points: number) => void }) {
+  const [value, setValue] = useState('')
+  const n = Number(value)
+  const valid = value.trim() !== '' && Number.isFinite(n) && n >= 0 && n <= max
+  return (
+    <form className="partial" onSubmit={(e) => {
+      e.preventDefault()
+      if (!valid) return
+      onAward(Math.round(n))
+      setValue('')
+    }}>
+      <input className="input flat partial-input" type="number" min={0} max={max} step={1} value={value}
+        placeholder={`0–${max}`} onChange={(e) => setValue(e.target.value)} aria-label="Partial points" />
+      <button className="btn-ghost small-btn" type="submit" disabled={!valid}>Partial</button>
+    </form>
+  )
+}
+
+// Edit any player's total directly. Commits on blur or Enter.
+function ScoreEditor({ scores, onSet }: { scores: ScoreRow[]; onSet: (name: string, score: number) => void }) {
+  return (
+    <section className="panel score-edit">
+      <div className="panel-head">Edit scores</div>
+      {scores.length === 0 && <p className="muted small pad">No players yet.</p>}
+      <ul className="score-rows">
+        {scores.map((row) => (
+          <li key={row.name}>
+            <span className="pname">{row.name}</span>
+            <div className="score-controls">
+              <button className="icon-btn small" aria-label={`Minus 1 for ${row.name}`} onClick={() => onSet(row.name, row.score - 1)}>−</button>
+              <input key={`${row.name}-${row.score}`} className="input flat score-input" type="number" defaultValue={row.score}
+                aria-label={`Score for ${row.name}`}
+                onBlur={(e) => { const v = Number(e.target.value); if (Number.isFinite(v) && v !== row.score) onSet(row.name, v) }}
+                onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} />
+              <button className="icon-btn small" aria-label={`Plus 1 for ${row.name}`} onClick={() => onSet(row.name, row.score + 1)}>+</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+type IconName = 'up' | 'down' | 'duplicate' | 'delete'
+
+function Icon({ name }: { name: IconName }) {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {name === 'up' && <path d="M12 19V5M5 12l7-7 7 7" />}
+      {name === 'down' && <path d="M12 5v14M19 12l-7 7-7-7" />}
+      {name === 'duplicate' && (<><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>)}
+      {name === 'delete' && (<><path d="M4 7h16M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" /></>)}
+    </svg>
+  )
+}
+
+// Shows the question the way players will see it. With an image, the question box
+// sits over the top of the image. Without one, the text is centred on the frame.
+// When onPromptChange is given, the text in the box can be edited in place.
+function QuestionPreview({ prompt, imageUrl, onPromptChange }: {
+  prompt: string
+  imageUrl: string
+  onPromptChange?: (text: string) => void
+}) {
+  const image = cleanImageUrl(imageUrl)
+  const text = prompt.trim() || 'Your question appears here'
+  // Keyed on the image only, so typing in the box doesn't remount it and lose the caret
+  return (
+    <div className="preview-wrap">
+      <span className="preview-label">Preview{onPromptChange ? ' · select the text to edit it' : ''}</span>
+      <div key={image} className={`qpreview ${image ? 'has-image' : 'text-only'}`}>
+        {image && <img className="qpreview-image" src={image} alt="" />}
+        {onPromptChange ? (
+          <EditableText className="qpreview-box" value={prompt} placeholder="Type the question" max={500} onChange={onPromptChange} />
+        ) : (
+          <div className="qpreview-box">{text}</div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// A single-line text box that looks like the preview. Enter is blocked and pasted text is plain.
+function EditableText({ value, placeholder, max, onChange, className }: {
+  value: string
+  placeholder: string
+  max: number
+  onChange: (text: string) => void
+  className: string
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  // Only write to the DOM when the value came from outside (e.g. the editor changed it)
+  useEffect(() => {
+    const el = ref.current
+    if (el && el.textContent !== value) el.textContent = value
+  }, [value])
+
+  return (
+    <div
+      ref={ref}
+      className={`${className} editable`}
+      contentEditable
+      suppressContentEditableWarning
+      role="textbox"
+      aria-label={placeholder}
+      data-placeholder={placeholder}
+      spellCheck={false}
+      onInput={(e) => {
+        const text = (e.currentTarget.textContent ?? '').replace(/\s*\n\s*/g, ' ').slice(0, max)
+        onChange(text)
+      }}
+      onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault() }}
+      onPaste={(e) => {
+        e.preventDefault()
+        const plain = e.clipboardData.getData('text/plain').replace(/\s+/g, ' ')
+        document.execCommand('insertText', false, plain)
+      }}
+    />
+  )
+}
+
+// Excel-style size picker: hover to choose categories (across) and questions per category (down)
+function BoardSizePicker({ onPick }: { onPick: (rows: number, cols: number) => void }) {
+  const [hover, setHover] = useState({ rows: 0, cols: 0 })
+  return (
+    <div className="size-picker">
+      <div className="size-grid" style={{ gridTemplateColumns: `repeat(${MAX_CATEGORIES}, 20px)` }}
+        onMouseLeave={() => setHover({ rows: 0, cols: 0 })}>
+        {Array.from({ length: MAX_ROWS * MAX_CATEGORIES }, (_, i) => {
+          const rows = Math.floor(i / MAX_CATEGORIES) + 1
+          const cols = (i % MAX_CATEGORIES) + 1
+          return (
+            <button
+              key={i}
+              type="button"
+              className={`size-cell ${rows <= hover.rows && cols <= hover.cols ? 'on' : ''}`}
+              onMouseEnter={() => setHover({ rows, cols })}
+              onFocus={() => setHover({ rows, cols })}
+              onClick={() => onPick(rows, cols)}
+              aria-label={`${cols} categories by ${rows} questions`}
+            />
+          )
+        })}
+      </div>
+      <p className="size-label">
+        {hover.rows && hover.cols ? `${hover.cols} categories × ${hover.rows} questions each` : 'Hover to choose a board size'}
+      </p>
+    </div>
+  )
+}
+
+// The board editor: category names, a points box per row, and a slot per question.
+// Empty slots are dashed with a plus. Drag a question onto another slot to move or swap.
+function BoardEditor({ board, onCategory, onRowPoints, onOpen, onMove, onResize }: {
+  board: BoardDraft
+  onCategory: (col: number, name: string) => void
+  onRowPoints: (row: number, points: number) => void
+  onOpen: (index: number) => void
+  onMove: (from: number, to: number) => void
+  onResize: () => void
+}) {
+  const cols = board.categories.length
+  const rows = board.rowPoints.length
+  const [dragFrom, setDragFrom] = useState<number | null>(null)
+  const [dragOver, setDragOver] = useState<number | null>(null)
+
+  return (
+    <div className="board-edit">
+      <div className="be-toolbar">
+        <span className="muted small">{cols} categories × {rows} questions each</span>
+        <button className="btn-ghost small-btn" onClick={onResize}>Resize board</button>
+      </div>
+      <div className="be-grid" style={{ gridTemplateColumns: `96px repeat(${cols}, minmax(130px, 1fr))` }}>
+        <div className="be-corner">Points</div>
+        {board.categories.map((name, c) => (
+          <input key={`cat-${c}`} className="input flat be-cat" value={name} maxLength={30}
+            placeholder={`Category ${c + 1}`} aria-label={`Category ${c + 1}`}
+            onChange={(e) => onCategory(c, e.target.value)} />
+        ))}
+        {board.rowPoints.map((pts, r) => (
+          <Fragment key={`row-${r}`}>
+            <input key={`pts-${pts}`} className="input flat be-pts" type="number" min={1} max={MAX_POINTS} defaultValue={pts}
+              aria-label={`Points for question row ${r + 1}`}
+              onBlur={(e) => { const v = Number(e.target.value); if (Number.isFinite(v) && v !== pts) onRowPoints(r, v) }}
+              onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} />
+            {board.categories.map((_, c) => {
+              const index = r * cols + c
+              const cell = board.cells[index]
+              const where = board.categories[c] || `category ${c + 1}`
+              return (
+                <button
+                  key={`cell-${index}`}
+                  type="button"
+                  draggable={!!cell}
+                  className={[
+                    'be-cell',
+                    cell ? 'filled' : 'empty-slot',
+                    dragOver === index ? 'drag-over' : '',
+                    dragFrom === index ? 'dragging' : '',
+                  ].join(' ')}
+                  aria-label={cell ? `Edit the ${cell.points} point question in ${where}` : `Add a question to ${where}`}
+                  onClick={() => onOpen(index)}
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData('text/plain', String(index))
+                    e.dataTransfer.effectAllowed = 'move'
+                    setDragFrom(index)
+                  }}
+                  onDragEnd={() => { setDragFrom(null); setDragOver(null) }}
+                  onDragOver={(e) => { if (dragFrom !== null) { e.preventDefault(); setDragOver(index) } }}
+                  onDragLeave={() => setDragOver((cur) => (cur === index ? null : cur))}
+                  onDrop={(e) => {
+                    e.preventDefault()
+                    if (dragFrom !== null && dragFrom !== index) onMove(dragFrom, index)
+                    setDragFrom(null)
+                    setDragOver(null)
+                  }}
+                >
+                  {cell ? (
+                    <>
+                      <span className="be-points">{cell.points}</span>
+                      <span className="be-prompt">{cell.prompt || 'No question text yet'}</span>
+                    </>
+                  ) : (
+                    <span className="be-add" aria-hidden="true">+</span>
+                  )}
+                </button>
+              )
+            })}
+          </Fragment>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// Edit one board question. Changes apply straight away.
+function CellDialog({ cell, onPatch, onRemove, onClose }: {
+  cell: Question
+  onPatch: (patch: Partial<Question>) => void
+  onRemove: () => void
+  onClose: () => void
+}) {
+  return (
+    <div className="dialog-backdrop" onClick={onClose}>
+      <div className="dialog" role="dialog" aria-modal="true" aria-label="Edit question" onClick={(e) => e.stopPropagation()}>
+        <div className="dialog-head">
+          <strong>Edit question</strong>
+          <button className="btn small-btn" onClick={onClose}>Done</button>
+        </div>
+        <div className="dialog-body">
+          <div className="dialog-fields">
+            <label className="field">
+              <span>Question</span>
+              <input className="input" value={cell.prompt} maxLength={500} placeholder="Type the question"
+                onChange={(e) => onPatch({ prompt: e.target.value })} />
+            </label>
+            <label className="field">
+              <span>Image URL (optional)</span>
+              <input className="input" value={cell.imageUrl}
+                onChange={(e) => onPatch({ imageUrl: e.target.value.trim() })} />
+            </label>
+            <label className="field">
+              <span>Answer (only you see this)</span>
+              <input className="input" value={cell.answer} maxLength={200}
+                onChange={(e) => onPatch({ answer: e.target.value })} />
+            </label>
+            <label className="field">
+              <span>Points</span>
+              <input className="input" type="number" min={1} max={MAX_POINTS} value={cell.points}
+                onChange={(e) => onPatch({ points: clampPoints(Number(e.target.value)) })} />
+            </label>
+            <button className="btn-danger small-btn" onClick={onRemove}>Remove question</button>
+          </div>
+          <div className="dialog-preview">
+            <QuestionPreview prompt={cell.prompt} imageUrl={cell.imageUrl}
+              onPromptChange={(text) => onPatch({ prompt: text })} />
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
