@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Host } from './Host'
 import { Player } from './Player'
+import { cleanRoomCode } from './lib/sanitize'
 
 type View = 'home' | 'host' | 'join'
 
 export default function App() {
   const params = new URLSearchParams(window.location.search)
-  const roomFromLink = (params.get('room') ?? '').toUpperCase()
+  const roomFromLink = cleanRoomCode(params.get('room'))
   const [view, setView] = useState<View>(roomFromLink ? 'join' : 'home')
 
   return (

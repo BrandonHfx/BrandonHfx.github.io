@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useReducer, useRef, useState } from 'react'
 import { BoardGrid, Chat, LoadingImage, PlayerList } from './components'
 import { connect, publishRoom, randomCode, RelayMessage, unpublishRoom } from './lib/relay'
+import { cleanText } from './lib/sanitize'
 import {
   clampPoints, cleanImageUrl, downloadQuizFile, MAX_CATEGORIES, MAX_POINTS, MAX_QUESTIONS, MAX_ROWS,
   newId, parseQuizFile,
@@ -300,7 +301,7 @@ function handleMessage(L: Live, m: RelayMessage, notify: () => void) {
   }
 
   if (m.type === 'join_request') {
-    const name = String(m.name ?? '').trim().slice(0, 24)
+    const name = cleanText(m.name, 24)
     // The password only applies to players who picked the room from the Open rooms list
     const needsPassword = L.access === 'public-password' && m.via === 'menu'
     if (needsPassword && String(m.password ?? '') !== L.password) {
@@ -356,14 +357,14 @@ function handleMessage(L: Live, m: RelayMessage, notify: () => void) {
     const name = L.owners.get(from)
     if (!name || L.status !== 'question') return
     if (L.answers.some((a) => a.name === name)) return // one answer per player per question
-    L.answers.push({ name, text: String(m.text ?? '').slice(0, 300), decision: null, awarded: 0, ms: Math.max(0, Date.now() - L.startedAt) })
+    L.answers.push({ name, text: cleanText(m.text, 300), decision: null, awarded: 0, ms: Math.max(0, Date.now() - L.startedAt) })
     notify()
     return
   }
 
   if (m.type === 'chat') {
     const name = L.owners.get(from)
-    const text = String(m.text ?? '').trim().slice(0, 200)
+    const text = cleanText(m.text, 200)
     if (!name || !text) return
     const access = chatAccess(L, name)
     if (!access.open) return

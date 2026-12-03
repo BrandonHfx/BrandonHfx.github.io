@@ -3,6 +3,7 @@ import { BoardGrid, Chat, LoadingImage, PlayerList } from './components'
 import { connect, listRooms, PublicRoom, RelayMessage } from './lib/relay'
 import { ChatLine, ChatScope, QuizState, ScoreRow } from './lib/types'
 import { clearExpiredKicks, isKicked, markKicked } from './lib/kicked'
+import { cleanRoomCode, cleanText } from './lib/sanitize'
 
 const SESSION_KEY = 'xquizit.player.v4'
 const CHAT_LIMIT = 200
@@ -80,8 +81,8 @@ export function Player({ initialCode }: { initialCode: string }) {
   }
 
   function connectRoom(next: Creds) {
-    const playerName = next.name.trim().slice(0, 24)
-    const roomCode = next.code.trim().toUpperCase()
+    const playerName = cleanText(next.name, 24)
+    const roomCode = cleanRoomCode(next.code)
     if (roomCode && isKicked(roomCode)) {
       setError('The host removed you from this room. You can try again later.')
       return
@@ -213,12 +214,14 @@ export function Player({ initialCode }: { initialCode: string }) {
   function submitAnswer(e: FormEvent) {
     e.preventDefault()
     if (submitted || !answer.trim()) return
-    ws.current?.send(JSON.stringify({ type: 'answer', text: answer.trim() }))
+    ws.current?.send(JSON.stringify({ type: 'answer', text: cleanText(answer, 300) }))
     setSubmitted(true)
   }
 
   function sendChat(text: string) {
-    ws.current?.send(JSON.stringify({ type: 'chat', text }))
+    const clean = cleanText(text, 200)
+    if (!clean) return
+    ws.current?.send(JSON.stringify({ type: 'chat', text: clean }))
   }
 
   function leave() {
@@ -326,7 +329,7 @@ export function Player({ initialCode }: { initialCode: string }) {
               <p className="muted">Enter the code from the host. Codes don't need a password.</p>
               <form className="stack" onSubmit={joinByCode}>
                 <input className="input" placeholder="Room code" value={codeInput}
-                  onChange={(e) => setCodeInput(e.target.value.toUpperCase())} autoCapitalize="characters" />
+                  onChange={(e) => setCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10))} autoCapitalize="characters" />
                 <button className="btn" type="submit" disabled={busy}>Join room</button>
               </form>
             </section>
