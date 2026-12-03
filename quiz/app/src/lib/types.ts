@@ -54,5 +54,6 @@ export type ChatLine = {
   name: string
   text: string
   system?: boolean
-  scope?: ChatScope
+  scope?: ChatScope | 'host' // 'host': only the host sees the line
+  kick?: { name: string; silent: boolean; lifted: boolean } // a removal the host can undo
 }

@@ -1,7 +1,8 @@
 import { FormEvent, useEffect, useRef, useState } from 'react'
-import { BoardGrid, Chat, PlayerList } from './components'
+import { BoardGrid, Chat, LoadingImage, PlayerList } from './components'
 import { connect, listRooms, PublicRoom, RelayMessage } from './lib/relay'
 import { ChatLine, ChatScope, QuizState, ScoreRow } from './lib/types'
+import { clearExpiredKicks, isKicked, markKicked } from './lib/kicked'
 
 const SESSION_KEY = 'xquizit.player.v4'
 const CHAT_LIMIT = 200
@@ -50,6 +51,11 @@ export function Player({ initialCode }: { initialCode: string }) {
   const creds = useRef<Creds>({ code: '', name: '', password: '', via: 'link' })
 
   useEffect(() => () => ws.current?.close(1000, 'left'), [])
+  useEffect(() => {
+    clearExpiredKicks()
+    const timer = setInterval(() => clearExpiredKicks(), 60 * 60 * 1000)
+    return () => clearInterval(timer)
+  }, [])
 
   // Open rooms list, refreshed while the browser is showing
   useEffect(() => {
@@ -76,6 +82,10 @@ export function Player({ initialCode }: { initialCode: string }) {
   function connectRoom(next: Creds) {
     const playerName = next.name.trim().slice(0, 24)
     const roomCode = next.code.trim().toUpperCase()
+    if (roomCode && isKicked(roomCode)) {
+      setError('The host removed you from this room. You can try again later.')
+      return
+    }
     if (!playerName) {
       setError('Enter your name first.')
       return
@@ -140,6 +150,7 @@ export function Player({ initialCode }: { initialCode: string }) {
         if (Array.isArray(m.chat)) setChat(m.chat as ChatLine[])
         if (m.state) applyState(m.state as QuizState)
       } else {
+        if (m.kicked === true) markKicked(creds.current.code)
         setError(String(m.error ?? 'Could not join the room.'))
         setPhase('browse')
         ws.current?.close(1000, 'rejected')
@@ -149,6 +160,13 @@ export function Player({ initialCode }: { initialCode: string }) {
 
     if (m.type === 'state') {
       applyState(m as unknown as QuizState)
+      return
+    }
+
+    if (m.type === 'kicked') {
+      markKicked(creds.current.code)
+      setError('The host removed you from this room.')
+      setPhase('browse')
       return
     }
 
@@ -343,7 +361,7 @@ export function Player({ initialCode }: { initialCode: string }) {
       <div className="stage-card">
         <div className="stage-meta">Question {quiz.index + 1} of {quiz.total} · {quiz.points} pts</div>
         <h2 className="stage-prompt">{quiz.prompt}</h2>
-        {quiz.imageUrl && <img className="stage-image" src={quiz.imageUrl} alt="" />}
+        {quiz.imageUrl && <LoadingImage key={quiz.imageUrl} className="stage-image" src={quiz.imageUrl} />}
 
         {!submitted ? (
           <form className="answer-form" onSubmit={submitAnswer}>

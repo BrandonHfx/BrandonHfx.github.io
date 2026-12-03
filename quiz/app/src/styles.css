@@ -274,11 +274,6 @@ button:disabled { opacity: .45; cursor: default; }
 /* Host: partial awards and score editing */
 .host-left { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
 .host-left > .panel:first-child { flex: 1; min-height: 0; }
-.score-edit { max-height: 46%; flex-shrink: 0; }
-.score-rows { list-style: none; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 6px; overflow: auto; }
-.score-rows li { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; }
-.score-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-.score-controls .icon-btn.small { width: 26px; height: 26px; font-size: 14px; }
 .score-input { width: 72px; padding: 4px 6px; text-align: center; }
 .partial { display: flex; align-items: center; gap: 6px; }
 .partial-input { width: 84px; padding: 6px 8px; font-size: 13px; }
@@ -340,3 +335,27 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 
 /* Board question dialog: duplicate and remove side by side */
 .dialog-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Image loading: spinner until the picture arrives */
+.img-loader { position: relative; display: flex; justify-content: center; }
+.img-loader.is-loading { min-height: 160px; }
+.img-loader.fill { position: absolute; inset: 0; }
+.img-loader .qpreview-image { position: static; }
+.img-loader.fill .qpreview-image { position: absolute; inset: 0; }
+.img-loader .img-spinner { position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border: 3px solid #3a2456; border-top-color: var(--purple); border-radius: 50%; animation: img-spin .8s linear infinite; }
+.img-loader .stage-image { transition: opacity .3s; }
+@keyframes img-spin { to { transform: rotate(360deg); } }
+
+/* Host: type a score straight into the player list */
+.players .pscore-input { width: 72px; padding: 4px 6px; text-align: right; font-weight: 700; }
+
+
+/* Host: red X at the top right of a player's row; arms, then removes */
+.player-list li { position: relative; }
+.kick-x { position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1px solid #5a2430; background: #2a1116; color: #ff6b7f; font: inherit; font-size: 15px; line-height: 18px; text-align: center; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .25s, background .3s, color .3s, box-shadow .3s; }
+.player-list li:hover .kick-x, .kick-x.armed { opacity: 1; pointer-events: auto; }
+.kick-x:hover { border-color: #ff3b57; }
+.kick-x.armed { background: #ff2a45; border-color: #ff5c73; color: #fff; box-shadow: 0 0 10px 2px #ff1f3d, 0 0 24px 6px rgba(255, 31, 61, .7); animation: kick-shake .35s ease-in-out infinite; }
+@keyframes kick-shake { 0%, 100% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-2px, 1px) rotate(-8deg); } 75% { transform: translate(2px, -1px) rotate(8deg); } }
+/* Removal lines in chat: the host can shift-click them to undo */
+.chat-system.kick-line { cursor: pointer; text-decoration: underline dotted; }
