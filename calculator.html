@@ -401,7 +401,7 @@ function parseTalents(lines) {
                         .replace(/^\d+\s+/, "").trim();
             if (!name) name = "Talent " + (talents.length + 1);
             var lvl = l.match(/(\d+)\s*$/);
-            cur = { name: name, level: lvl ? +lvl[1] : 0, desc: "", dmg: 0, rpm: 0, stats: {}, mode: "gun", conditional: false, enabled: false, source: "" };
+            cur = { name: name, level: lvl ? +lvl[1] : 0, desc: "", dmg: 0, flat: 0, rpm: 0, stats: {}, mode: "gun", conditional: false, enabled: false, source: "" };
             talents.push(cur);
             return;
         }
@@ -419,11 +419,19 @@ function parseEffects(t) {
     var sentences = (t.desc.replace(/(\d)\.(\d)/g, "$1\u0001$2").match(/[^.!?]+[.!?]?/g) || [])
         .map(function (s) { return s.replace(/\u0001/g, "."); });
     var sources = [];
+    t.flat = 0;
     sentences.forEach(function (s) {
         var cond = /\b(if|while|when|under|below|above|per|for every)\b/i.test(s);
         var chance = s.match(/(\d+(?:\.\d+)?)%\s*chance/i);
         var mult = chance ? (+chance[1]) / 100 : 1;
         var used = false;
+
+        // Flat damage per hit: "dealing 4.7 damage" (no % sign directly before "damage").
+        var flatM = s.match(/(\d+(?:\.\d+)?)\s+(?:extra\s+)?damage(?![\w%])/i);
+        if (flatM) {
+            t.flat += (+flatM[1]) * mult;
+            used = true;
+        }
 
         // Damage: "27% more damage" or "damage is increased by 3.7%"
         var amt = s.match(/(\d+(?:\.\d+)?)%\s*(?:more|extra|increased|additional|bonus)?\s*damage/i) ||
@@ -453,13 +461,15 @@ function parseEffects(t) {
         }
 
         // Effects on the target (e.g. "make them take 10% more damage") are off by default.
-        if (used && /\btake\b/i.test(s)) cond = true;
+        // Target effects ("take 10% more damage") don't raise the gun's own damage, so count them separately.
+        if (used && /\btake\b/i.test(s)) { cond = true; t.mode = "independent"; }
         if (used) {
             t.conditional = t.conditional || cond;
             sources.push(s.trim());
         }
     });
     t.dmg = Math.round(t.dmg * 100) / 100;
+    t.flat = Math.round(t.flat * 100) / 100;
     t.rpm = Math.round(t.rpm * 100) / 100;
     Object.keys(t.stats).forEach(function (k) { t.stats[k] = Math.round(t.stats[k] * 100) / 100; });
     t.source = sources.join(" ");
@@ -544,26 +554,28 @@ function computeWeapon(w) {
         dmg: w.dmg.shown / (1 + w.dmg.pct / 100),
         rpm: w.rpm.shown * (1 - w.rpm.pct / 100)
     };
-    var gunMult = 1, indepPct = 0, rpmTalents = [];
+    var gunMult = 1, indepPct = 0, gunFlat = 0, indepFlat = 0, rpmTalents = [];
     var statTotals = {};
     w.stats.forEach(function (s) { statTotals[s.key] = (statTotals[s.key] || 0) + s.pct; });
 
+    // Several talents stack: percentages multiply, flat damage per hit adds.
     w.talents.forEach(function (t) {
         if (!t.enabled) return;
-        if (t.mode === "independent") indepPct += t.dmg;
-        else gunMult *= 1 + t.dmg / 100;
+        var flat = t.flat || 0;
+        if (t.mode === "independent") { indepPct += t.dmg; indepFlat += flat; }
+        else { gunMult *= 1 + t.dmg / 100; gunFlat += flat; }
         if (t.rpm) rpmTalents.push(t.rpm);
         Object.keys(t.stats).forEach(function (k) { statTotals[k] = (statTotals[k] || 0) + t.stats[k]; });
     });
 
-    var perShot = base.dmg * (1 + w.dmg.pct / 100) * gunMult;
+    var perShot = base.dmg * (1 + w.dmg.pct / 100) * gunMult + gunFlat;
     var rpmEff = rpmEffective(base.rpm, w.rpm.pct, rpmTalents);
     var actual = actualRpm(rpmEff);
     var sps = actual / 60;
     var armored = perShot * 0.7;
     var stk = Math.ceil(100 / perShot);
     var stkA = Math.ceil(100 / armored);
-    var indepPerShot = base.dmg * indepPct / 100;
+    var indepPerShot = base.dmg * indepPct / 100 + indepFlat;
     var gunDps = perShot * sps;
     var indepDps = indepPerShot * sps;
 
@@ -577,6 +589,7 @@ function computeWeapon(w) {
         shotsPerSec: sps,
         gunDps: gunDps,
         indepPerShot: indepPerShot,
+        flatPerShot: gunFlat + indepFlat,
         indepDps: indepDps,
         totalDps: gunDps + indepDps,
         stk: stk,
@@ -871,6 +884,7 @@ function calculateDamage() {
         var out = [];
         if (t.dmg) out.push('<span class="chip ' + (t.mode === "independent" ? "ind" : "") + '">' +
             (t.mode === "independent" ? "Separate " : "DMG ") + signed(t.dmg) + '%</span>');
+        if (t.flat) out.push('<span class="chip">+' + t.flat + ' flat</span>');
         if (t.rpm) out.push('<span class="chip">RPM ' + signed(t.rpm) + '%</span>');
         Object.keys(t.stats).forEach(function (k) {
             if (!t.stats[k]) return;
@@ -975,6 +989,7 @@ function calculateDamage() {
         var g2 = document.createElement("div");
         g2.className = "grid-2";
         g2.appendChild(fieldRow("Damage (%)", numInput(t.dmg, function (v) { t.dmg = v; refresh(); renderGrid(); })));
+        g2.appendChild(fieldRow("Flat damage per hit", numInput(t.flat, function (v) { t.flat = v; refresh(); renderGrid(); })));
         g2.appendChild(fieldRow("RPM (%)", numInput(t.rpm, function (v) { t.rpm = v; refresh(); renderGrid(); })));
         tEditor.appendChild(g2);
 
@@ -1045,6 +1060,7 @@ function calculateDamage() {
         var rows = [
             ["hi", "Total DPS", c.totalDps.toFixed(1)],
             ["", "Damage per shot", c.perShot.toFixed(2)],
+            ["", "Flat damage per shot (talents)", c.flatPerShot.toFixed(2)],
             ["", "Armored damage per shot", c.armored.toFixed(2)],
             ["", "Gun DPS", c.gunDps.toFixed(1)],
             ["", "Separate DPS", c.indepDps.toFixed(1)],
