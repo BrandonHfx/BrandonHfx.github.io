@@ -8,8 +8,6 @@ The personal site. hosted on GitHub Pages at [my-music.site](https://my-music.si
 | --- | --- |
 | `index.html` | Quick-access hub linking to the other pages. |
 | `calculator.html` | RPM and damage calculator with tabs for damage, RPM, and roll. |
-| `talents.html` | Talent picker, linked from the calculator. |
-| `autocalc.html` | Weapon stat parser that recalculates RPM. |
 | `gods.html`, `legacygods.html` | Random character picker. |
 | `gallery.html`, `market.html`, `inventory.html` | Item grids with sorting, search, and a lightbox. |
 | `crate.html` (served at /crate; `music.html` redirects there) | CRate ratings dashboard (see below). |
