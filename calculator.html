@@ -401,7 +401,7 @@ function parseTalents(lines) {
                         .replace(/^\d+\s+/, "").trim();
             if (!name) name = "Talent " + (talents.length + 1);
             var lvl = l.match(/(\d+)\s*$/);
-            cur = { name: name, level: lvl ? +lvl[1] : 0, desc: "", dmg: 0, flat: 0, rpm: 0, stats: {}, mode: "gun", conditional: false, enabled: false, source: "" };
+            cur = { name: name, level: lvl ? +lvl[1] : 0, desc: "", dmg: 0, flat: 0, cap: null, stacks: 1, rpm: 0, stats: {}, mode: "gun", conditional: false, enabled: false, source: "" };
             talents.push(cur);
             return;
         }
@@ -463,13 +463,16 @@ function parseEffects(t) {
         // Effects on the target (e.g. "make them take 10% more damage") are off by default.
         // Target effects ("take 10% more damage") don't raise the gun's own damage, so count them separately.
         if (used && /\btake\b/i.test(s)) { cond = true; t.mode = "independent"; }
-        if (used) {
-            t.conditional = t.conditional || cond;
-            sources.push(s.trim());
-        }
+        // Any conditional wording marks the talent, even when no number was parsed from it.
+        if (cond) t.conditional = true;
+        if (used) sources.push(s.trim());
     });
     t.dmg = Math.round(t.dmg * 100) / 100;
     t.flat = Math.round(t.flat * 100) / 100;
+    // Stacking talents: "up to a maximum of 34.4%" sets the cap on the total bonus.
+    var capM = t.desc.match(/(?:up\s*to(?:\s*a)?|maximum\s*of|max(?:imum)?\s*of)\s*(?:a\s*)?(?:maximum\s*of\s*)?(\d+(?:\.\d+)?)%/i);
+    t.cap = capM ? +capM[1] : null;
+    t.stacks = t.stacks || 1;
     t.rpm = Math.round(t.rpm * 100) / 100;
     Object.keys(t.stats).forEach(function (k) { t.stats[k] = Math.round(t.stats[k] * 100) / 100; });
     t.source = sources.join(" ");
@@ -549,6 +552,15 @@ function parseWeapon(text) {
 }
 
 // Computed values for the card with talent toggles applied.
+// Damage % a talent contributes: per-stack value times stacks, limited by its max if it has one.
+function talentPct(t) {
+    // Stacks and max only apply to conditional talents; others use a single application.
+    if (!t.conditional) return t.dmg || 0;
+    var v = (t.dmg || 0) * (t.stacks || 1);
+    if (t.cap !== null && t.cap !== undefined && t.cap > 0) v = Math.min(v, t.cap);
+    return v;
+}
+
 function computeWeapon(w) {
     var base = {
         dmg: w.dmg.shown / (1 + w.dmg.pct / 100),
@@ -562,8 +574,9 @@ function computeWeapon(w) {
     w.talents.forEach(function (t) {
         if (!t.enabled) return;
         var flat = t.flat || 0;
-        if (t.mode === "independent") { indepPct += t.dmg; indepFlat += flat; }
-        else { gunMult *= 1 + t.dmg / 100; gunFlat += flat; }
+        var pct = talentPct(t);
+        if (t.mode === "independent") { indepPct += pct; indepFlat += flat; }
+        else { gunMult *= 1 + pct / 100; gunFlat += flat; }
         if (t.rpm) rpmTalents.push(t.rpm);
         Object.keys(t.stats).forEach(function (k) { statTotals[k] = (statTotals[k] || 0) + t.stats[k]; });
     });
@@ -883,7 +896,8 @@ function calculateDamage() {
     function chipsFor(t) {
         var out = [];
         if (t.dmg) out.push('<span class="chip ' + (t.mode === "independent" ? "ind" : "") + '">' +
-            (t.mode === "independent" ? "Separate " : "DMG ") + signed(t.dmg) + '%</span>');
+            (t.mode === "independent" ? "Separate " : "DMG ") + signed(talentPct(t)) + '%' +
+            (t.stacks > 1 ? ' (' + t.stacks + 'x)' : '') + '</span>');
         if (t.flat) out.push('<span class="chip">+' + t.flat + ' flat</span>');
         if (t.rpm) out.push('<span class="chip">RPM ' + signed(t.rpm) + '%</span>');
         Object.keys(t.stats).forEach(function (k) {
@@ -988,7 +1002,7 @@ function calculateDamage() {
 
         var g2 = document.createElement("div");
         g2.className = "grid-2";
-        g2.appendChild(fieldRow("Damage (%)", numInput(t.dmg, function (v) { t.dmg = v; refresh(); renderGrid(); })));
+        g2.appendChild(fieldRow("Damage (%) per stack", numInput(t.dmg, function (v) { t.dmg = v; refresh(); renderGrid(); })));
         g2.appendChild(fieldRow("Flat damage per hit", numInput(t.flat, function (v) { t.flat = v; refresh(); renderGrid(); })));
         g2.appendChild(fieldRow("RPM (%)", numInput(t.rpm, function (v) { t.rpm = v; refresh(); renderGrid(); })));
         tEditor.appendChild(g2);
@@ -997,10 +1011,21 @@ function calculateDamage() {
         cond.className = "check";
         var cc = document.createElement("input");
         cc.type = "checkbox"; cc.checked = t.conditional;
-        cc.onchange = function () { t.conditional = cc.checked; refresh(); renderGrid(); };
+        // Stack and max fields appear only for conditional talents.
+        var condBox = document.createElement("div");
+        condBox.className = "grid-2";
+        condBox.style.display = t.conditional ? "" : "none";
+        condBox.appendChild(fieldRow("Stacks (people nearby, hits, etc.)", numInput(t.stacks, function (v) { t.stacks = Math.max(1, Math.round(v) || 1); refresh(); renderGrid(); })));
+        condBox.appendChild(fieldRow("Max total (%), blank = no cap", numInput(t.cap, function (v) { t.cap = v > 0 ? v : null; refresh(); renderGrid(); })));
+        cc.onchange = function () {
+            t.conditional = cc.checked;
+            condBox.style.display = t.conditional ? "" : "none";
+            refresh(); renderGrid();
+        };
         cond.appendChild(cc);
         cond.appendChild(document.createTextNode(" Conditional (only applies sometimes)"));
         tEditor.appendChild(cond);
+        tEditor.appendChild(condBox);
 
         var desc = document.createElement("textarea");
         desc.value = t.desc;
