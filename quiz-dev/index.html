@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>XQuizIt development portal | my-music.site</title>
+<meta name="description" content="Development portal for the XQuizIt platform rewrite: architecture, API contract and status.">
+<link rel="canonical" href="https://my-music.site/quiz-dev/">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background: #0e091a; color: #ece8f7; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  h2 { font-size: 18px; margin: 32px 0 10px; color: #c9bff0; }
+  p, li { color: #d6d0e8; }
+  a { color: #a98cff; }
+  .note { border: 1px solid #3b2d66; background: #1a1230; border-radius: 10px; padding: 14px 16px; }
+  .pill { display: inline-block; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: #2a1f4d; color: #c9bff0; }
+  ul { padding-left: 20px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid #2c2150; vertical-align: top; }
+  th { color: #9d91c4; font-weight: 600; }
+  code { background: #1a1230; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <span class="pill">Development</span>
+  <h1>XQuizIt development portal</h1>
+  <p>The next version of the quiz is being built as a shared server with web, Windows, Android and Apple clients. This page tracks that work.</p>
+
+  <div class="note">
+    <strong>The live quiz is unchanged.</strong> Players and hosts should keep using <a href="/quiz/">the current quiz</a>. Nothing on this page is required to run a quiz.
+  </div>
+
+  <h2>Status</h2>
+  <table>
+    <tr><th>Phase</th><th>What</th><th>State</th></tr>
+    <tr><td>1. Contract</td><td>REST API and WebSocket message schemas</td><td>Drafted</td></tr>
+    <tr><td>2. Server</td><td>Room state in a Durable Object</td><td>Skeleton only, routes return 501</td></tr>
+    <tr><td>3. Dev server</td><td>Test API for developers</td><td>Not deployed</td></tr>
+    <tr><td>4. Clients</td><td>Web, Windows (Tauri), Android (Capacitor), Apple</td><td>Not started</td></tr>
+    <tr><td>5. Cutover</td><td>Move the live quiz to the new server</td><td>Not started</td></tr>
+  </table>
+
+  <h2>Documents</h2>
+  <ul>
+    <li><a href="https://github.com/BrandonHfx/xquizit-platform/blob/main/docs/architecture.md">Architecture</a>: server-held room state, clients, versioning, costs and phases</li>
+    <li><a href="https://github.com/BrandonHfx/xquizit-platform/blob/main/contract/openapi.yaml">REST API contract (OpenAPI, v1)</a></li>
+    <li><a href="https://github.com/BrandonHfx/xquizit-platform/blob/main/contract/messages.schema.json">Server message schema (JSON Schema, v1)</a></li>
+    <li><a href="https://github.com/BrandonHfx/xquizit-platform">Source repository</a></li>
+  </ul>
+
+  <h2>Rules while in development</h2>
+  <ul>
+    <li>Changes to the API must update <code>contract/openapi.yaml</code> and <code>contract/messages.schema.json</code> together.</li>
+    <li>Answer keys never leave the server.</li>
+    <li>Nothing here is served to players until cutover.</li>
+  </ul>
+</main>
+</body>
+</html>
