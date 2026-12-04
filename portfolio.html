@@ -100,6 +100,24 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
 @media(max-width:520px){.wrap{padding:18px 14px 44px}.hero{padding:22px}}
 .subhead{margin:18px 0 10px;font-size:15px;font-weight:700;color:var(--accent-soft);display:flex;align-items:center;gap:10px}
 .subhead::after{content:"";flex:1;height:1px;background:var(--border)}
+.nav-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.menu-wrap{position:relative}
+.menu-btn{display:inline-flex;flex-direction:column;justify-content:center;gap:4px;width:44px;height:40px;padding:0 11px;border:1px solid var(--border);background:#171021;border-radius:12px;cursor:pointer}
+.menu-btn:hover{border-color:#6f42a8;background:#21142f}
+.menu-btn span{display:block;height:2px;width:100%;background:var(--text);border-radius:2px;transition:transform .2s var(--ease),opacity .2s}
+.menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.menu-panel{position:absolute;right:0;top:calc(100% + 10px);width:min(440px,calc(100vw - 28px));background:var(--panel2);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:var(--shadow);display:grid;grid-template-columns:1fr 1fr;gap:18px;z-index:60}
+.menu-panel[hidden]{display:none}
+.menu-panel h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--accent-soft)}
+.menu-panel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.menu-panel a{display:block;padding:8px 10px;border-radius:10px;color:var(--text);font-size:14px;font-weight:700}
+.menu-panel a:hover{background:#21142f;text-decoration:none;color:#fff}
+.menu-panel small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+@media(max-width:520px){.menu-panel{grid-template-columns:1fr}}
+.card.archived{opacity:.8}
+.card.archived:hover{opacity:1}
 </style>
 </head>
 <body>
@@ -107,13 +125,31 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
 <header class="site-header">
   <nav class="nav" aria-label="Main">
     <strong>Brandon Sears</strong>
-    <div class="nav-links">
-      <a href="#tools">Tools</a>
-      <a href="#projects">Projects</a>
-      <a href="/crate">Music</a>
-      <a href="#experience">Experience</a>
-      <a href="#skills">Skills</a>
-      <a href="Brandon_Sears_Resume.pdf">Resume (PDF)</a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="/crate">CRate</a>
+        <a href="/quiz">XQuizIt</a>
+      </div>
+      <div class="menu-wrap">
+        <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu-panel" aria-label="Open menu"><span></span><span></span><span></span></button>
+        <div class="menu-panel" id="menu-panel" hidden>
+          <div>
+            <h4>Tools</h4>
+            <ul>
+              <li><a href="/gods">God picker<small>Randomizer for SMITE 1 and 2</small></a></li>
+              <li><a href="/calculator">Calculator<small>RPM and loot calculator</small></a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Information</h4>
+            <ul>
+              <li><a href="https://steamcommunity.com/id/NaClHfx">Steam<small>Steam profile</small></a></li>
+              <li><a href="http://dndwiki.website/">DnD wiki<small>Campaign notes</small></a></li>
+              <li><a href="https://raid.report/xb/4611686018430612456">Raids<small>Raid report</small></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </div>
   </nav>
 </header>
@@ -153,18 +189,12 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
   <h2 id="projects">Featured projects</h2>
   <section class="featured" aria-label="Featured projects">
 
-
     <article class="card feature">
-      <div class="meta"><span class="pill live">Featured</span><span>Game server · 2019–2025</span></div>
-      <h3>Garry's Mod Trouble in Terrorist Town Server</h3>
-      <p>A custom TTT gamemode and server that ran for 100–300 players, with 200+ concurrent users. The work covered the gamemode, MySQL-backed player data, a Redis client, and a Discord relay for moderation and announcements.</p>
-      <ul>
-        <li>Cut inventory load times by 75% and overall player load times by 50%.</li>
-        <li>Ran moderation, payment-based rewards, and a moderator team.</li>
-        <li>Built modular backend services for player data, authentication, and event processing.</li>
-      </ul>
-      <div class="stack"><span>Lua</span><span>MySQL</span><span>Redis</span><span>Discord API</span><span>AWS</span></div>
-      <div class="links"><a href="https://github.com/BrandonHfx/salt-ttt">Source on GitHub</a></div>
+      <div class="meta"><span class="pill live">Web app</span><span>Games</span></div>
+      <h3 class="with-logo"><img class="proj-logo" src="/brand/xquizit.png" alt="" width="28" height="28">XQuizIt</h3>
+      <p>Host live quiz rooms from your own browser. Write questions with optional images, share a room link, or list the room as open or password-protected, and score answers as players submit them. No accounts or database are needed.</p>
+      <div class="stack"><span>React</span><span>TypeScript</span><span>Vite</span><span>WebSockets</span><span>Cloudflare Workers</span></div>
+      <div class="links"><a href="/quiz">Open the quiz</a><a href="https://github.com/BrandonHfx/BrandonHfx.github.io/tree/main/quiz/app">Source</a></div>
     </article>
 
     <article class="card">
@@ -176,21 +206,12 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
     </article>
 
     <article class="card">
-      <div class="meta"><span class="pill live">Web app</span><span>Games</span></div>
-      <h3 class="with-logo"><img class="proj-logo" src="/brand/xquizit.png" alt="" width="28" height="28">XQuizIt</h3>
-      <p>Host live quiz rooms from your own browser. Write questions with optional images, share a room link, or list the room as open or password-protected, and score answers as players submit them. No accounts or database are needed.</p>
-      <div class="stack"><span>React</span><span>TypeScript</span><span>Vite</span><span>WebSockets</span><span>Cloudflare Workers</span></div>
-      <div class="links"><a href="/quiz">Open the quiz</a><a href="https://github.com/BrandonHfx/BrandonHfx.github.io/tree/main/quiz/app">Source</a></div>
-    </article>
-
-    <article class="card">
       <div class="meta"><span class="pill live">Spotify extension</span><span>Music</span></div>
       <h3>Spicetify Salt Music</h3>
       <p>A modified Spicetify star-ratings extension for Spotify, with half and quarter-star ratings, keyboard shortcuts, and a weighted shuffle.</p>
       <div class="stack"><span>JavaScript</span><span>Spicetify</span></div>
       <div class="links"><a href="https://github.com/BrandonHfx/spicetify-salt-music">Source on GitHub</a></div>
     </article>
-
 
   </section>
 
@@ -214,6 +235,22 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
       <p>A bingo card generator and an Imgur image downloader.</p>
       <div class="stack"><span>Python</span><span>Pillow</span></div>
       <div class="links"><a href="https://github.com/BrandonHfx/Bingo">Bingo</a><a href="https://github.com/BrandonHfx/ImgurDownloader">Imgur downloader</a></div>
+    </article>
+  </section>
+
+  <h2 id="archived">Archived</h2>
+  <section class="featured" aria-label="Archived projects">
+    <article class="card archived">
+      <div class="meta"><span class="pill maint">Retired</span><span>Game server · 2019–2025 · no longer in service</span></div>
+      <h3>Garry's Mod Trouble in Terrorist Town Server</h3>
+      <p>A custom TTT gamemode and server that ran for 100–300 players, with 200+ concurrent users. The work covered the gamemode, MySQL-backed player data, a Redis client, and a Discord relay for moderation and announcements.</p>
+      <ul>
+        <li>Cut inventory load times by 75% and overall player load times by 50%.</li>
+        <li>Ran moderation, payment-based rewards, and a moderator team.</li>
+        <li>Built modular backend services for player data, authentication, and event processing.</li>
+      </ul>
+      <div class="stack"><span>Lua</span><span>MySQL</span><span>Redis</span><span>Discord API</span><span>AWS</span></div>
+      <div class="links"><a href="https://github.com/BrandonHfx/salt-ttt">Source on GitHub</a></div>
     </article>
   </section>
 
@@ -260,6 +297,25 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
 
   <footer>Made by Brandon Sears · <a href="https://github.com/BrandonHfx">github.com/BrandonHfx</a></footer>
 </main>
+
+<script>
+(function(){
+  var btn = document.getElementById('menu-btn');
+  var panel = document.getElementById('menu-panel');
+  function setOpen(open){
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    panel.hidden = !open;
+  }
+  btn.addEventListener('click', function(e){ e.stopPropagation(); setOpen(panel.hidden); });
+  document.addEventListener('click', function(e){
+    if (!panel.hidden && !panel.contains(e.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); }
+  });
+})();
+</script>
 
 </body>
 </html>
