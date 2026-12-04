@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
 <title>Calculator | my-music.site</title>
 <style>
-:root{--bg:#0b0712;--panel:#130d1d;--panel2:#191025;--border:#2c1c3d;--purple:#9b5cff;--purple2:#7c3aed;--text:#f4effa;--muted:#a99eb6;--accent-soft:#d9c7ff;--good:#8fe3c3;--shadow:0 18px 60px #00000059}
+:root{--bg:#0b0712;--panel:#130d1d;--panel2:#191025;--border:#2c1c3d;--purple:#9b5cff;--purple2:#7c3aed;--text:#f4effa;--muted:#a99eb6;--accent-soft:#d9c7ff;--good:#8fe3c3;--warn:#ffe1a0;--shadow:0 18px 60px #00000059}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(60rem 34rem at 15% -10%,#9b5cff33,transparent 60%),radial-gradient(44rem 30rem at 105% 0%,#7c3aed26,transparent 60%),var(--bg);background-attachment:fixed;-webkit-font-smoothing:antialiased}
@@ -30,7 +30,7 @@ a:hover{color:#fff;text-decoration:underline}
 .nav-links{display:flex;gap:8px;flex-wrap:wrap}
 .nav-links a{color:var(--text);border:1px solid var(--border);background:#171021;border-radius:12px;padding:8px 13px;font-size:14px}
 .nav-links a:hover{border-color:#6f42a8;background:#21142f;text-decoration:none;color:#fff}
-.wrap{max-width:820px;margin:auto;padding:34px 22px 60px}
+.wrap{max-width:900px;margin:auto;padding:34px 22px 60px}
 .hero{background:linear-gradient(135deg,#191026,#110b18);border:1px solid var(--border);border-radius:22px;padding:26px 30px;box-shadow:var(--shadow);margin-bottom:18px}
 h1{margin:0;font-size:40px;line-height:1.05;letter-spacing:-.04em;background:linear-gradient(90deg,#fff,#d4bbff 55%,#9b5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tagline{margin:10px 0 0;color:var(--muted);font-size:16px}
@@ -40,41 +40,98 @@ h1{margin:0;font-size:40px;line-height:1.05;letter-spacing:-.04em;background:lin
 .tab[aria-selected="true"]{background:linear-gradient(135deg,var(--purple2),var(--purple));border-color:transparent;color:#fff}
 .panel{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:22px 24px;box-shadow:0 1px 0 #ffffff09 inset;display:flex;flex-direction:column;gap:14px}
 .panel h2{margin:0;font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:var(--accent-soft)}
-.field{display:flex;flex-direction:column;gap:6px}
-.field label{font-size:13px;color:var(--muted);font-weight:600}
-input[type=number],input[type=text],select{width:100%;background:#0b0712;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:inherit}
-input:focus,select:focus{outline:none;border-color:#6f42a8;box-shadow:0 0 0 3px #9b5cff33}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label,.lbl{font-size:12.5px;color:var(--muted);font-weight:600}
+input[type=number],input[type=text],select,textarea{width:100%;background:#0b0712;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px 11px;font:inherit;min-width:0}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#6f42a8;box-shadow:0 0 0 3px #9b5cff33}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.btn{font:inherit;font-weight:700;color:var(--text);background:#171021;border:1px solid var(--border);border-radius:12px;padding:10px 16px;cursor:pointer;align-self:flex-start}
+.btn{font:inherit;font-weight:700;color:var(--text);background:#171021;border:1px solid var(--border);border-radius:12px;padding:9px 15px;cursor:pointer;align-self:flex-start}
 .btn:hover{border-color:#6f42a8;background:#21142f}
 .btn.primary{background:linear-gradient(135deg,var(--purple2),var(--purple));border-color:transparent;color:#fff}
+.btn.small{padding:5px 10px;font-size:13px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.result{margin:0;color:var(--good);font-weight:700}
 .muted{color:var(--muted);font-size:13.5px;margin:0}
-.pill{display:inline-block;border:1px solid #4a2c72;background:#22133a;color:var(--accent-soft);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.pill{display:inline-block;border:1px solid #4a2c72;background:#22133a;color:var(--accent-soft);border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700}
 .beta-head{display:flex;gap:12px;align-items:flex-start}
 .beta-head p{margin:0;color:var(--muted);font-size:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row input[type=text]{flex:1;min-width:200px}
-.preview{max-width:100%;border-radius:14px;border:1px solid var(--border)}
 .status{margin:0;color:var(--muted);font-size:14px;min-height:1.2em}
 .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.inner{background:#0f0a18;border:1px solid var(--border);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.inner{background:#0f0a18;border:1px solid var(--border);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
 .inner h3{margin:0;font-size:13px;color:var(--accent-soft);text-transform:uppercase;letter-spacing:.12em}
 .derived{margin:0;color:var(--muted);font-size:13.5px}
-.talent{display:flex;flex-direction:column;gap:8px;border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:#120c1b}
-.talent-top{display:flex;gap:10px;align-items:center}
-.talent-top input[type=checkbox]{width:18px;height:18px;accent-color:var(--purple);flex:none;margin:0}
-.talent-top input[type=text]{flex:1}
-.talent-fx{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.talent-fx label{font-size:12px;color:var(--muted)}
-.tag{font-size:11px;font-weight:700;color:#ffe1a0;border:1px solid #5a4118;background:#2a1d0e;border-radius:999px;padding:2px 8px;white-space:nowrap}
-.src{margin:0;color:#8d8199;font-size:12.5px}
+details{color:var(--muted);font-size:13px}
+details pre{white-space:pre-wrap;background:#0b0712;border:1px solid var(--border);border-radius:10px;padding:10px;max-height:220px;overflow:auto;color:#cfc5dc;font-size:12px}
+
+/* ----- Gun card (follows the in-game card layout) ----- */
+.gun-card{width:100%;max-width:380px;margin:0 auto;background:#050407;border:1px solid #2b2b33;border-radius:6px;padding:10px 12px 12px;font-family:Inter,system-ui,sans-serif;color:#f2f2f2;box-shadow:0 10px 30px #0008}
+.gc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.gc-name{font-size:19px;font-weight:800;color:#ffd84a;line-height:1.1;letter-spacing:-.01em;word-break:break-word}
+.gc-lvl{font-size:22px;font-weight:800;text-align:right;line-height:1}
+.gc-lvl small{display:block;font-size:10px;font-weight:600;color:#9a9a9a}
+.gc-banner{margin:6px 0 8px;text-align:center;font-weight:700;font-size:14px;color:#8df5d1;background:linear-gradient(90deg,#0f3d34,#1d7a63,#0f3d34);padding:4px 6px;border-radius:2px}
+.gc-main{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px}
+.gc-stat{display:flex;flex-direction:column;position:relative}
+.gc-label{font-size:13px;font-weight:700;color:#e8e8e8}
+.gc-big{font-size:26px;font-weight:800;line-height:1.05}
+.gc-sup{position:absolute;right:0;top:0;font-size:10.5px;font-weight:700;color:#3ddc84}
+.gc-sup.neg{color:#ff6b6b}
+.gc-rows{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+.gc-row{display:grid;grid-template-columns:78px 1fr 62px;align-items:center;gap:8px;font-size:13px}
+.gc-row .gc-k{font-weight:600}
+.gc-row b{text-align:right;color:#3ddc84;font-weight:700}
+.gc-row b.neg{color:#ff6b6b}
+.gc-bar{height:6px;background:#103520;border-radius:1px;overflow:hidden;position:relative}
+.gc-bar i{display:block;height:100%;position:absolute;left:0;top:0}
+.gc-meta{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin:4px 0 6px}
+.gc-red{color:#ff4d4d}
+.gc-blue{color:#3ea6ff}
+.gc-t{padding:6px 7px;border:1px solid #1d1d24;border-radius:3px;margin-top:5px;cursor:pointer;transition:opacity .15s}
+.gc-t:hover{border-color:#4a2c72}
+.gc-t.off{opacity:.38}
+.gc-tname{font-size:13px;font-weight:700;color:#ffd84a}
+.gc-tname i{font-style:normal;color:#b8b8b8;font-weight:600}
+.gc-tname em{font-style:normal;font-size:10px;color:#ffd0a0;border:1px solid #5a4118;border-radius:999px;padding:0 6px;margin-left:4px}
+.gc-t p{margin:2px 0 0;font-size:12px;color:#c8c8c8;line-height:1.35}
+.gc-foot{margin-top:8px;font-size:11px;color:#8a7bb0;font-style:italic}
+
+/* ----- Talent grid ----- */
+.t-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{position:relative;background:#120c1b;border:1px solid var(--border);border-radius:14px;padding:10px 11px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0;transition:border-color .15s,transform .15s,background-color .15s}
+.tile:hover{border-color:#6f42a8;transform:translateY(-1px)}
+.tile.off{opacity:.55}
+.tile.sel{border-color:var(--purple);background:#1a1030;box-shadow:0 0 0 2px #9b5cff44}
+.tile-top{display:flex;align-items:center;gap:8px}
+.tile-top input[type=checkbox]{width:16px;height:16px;accent-color:var(--purple);flex:none;margin:0}
+.tile-name{font-weight:700;font-size:13.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.tile-lvl{font-size:11px;color:var(--muted);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;background:#22133a;color:var(--accent-soft);border:1px solid #3a2360;white-space:nowrap}
+.chip.ind{background:#0f2a2a;border-color:#1f5b5b;color:#8fe3e3}
+.chip.acc{background:#21190c;border-color:#5a4118;color:var(--warn)}
+.chip.cond{background:#2a1d0e;border-color:#5a4118;color:var(--warn)}
+.t-empty{color:#776b86;font-size:11.5px}
+
+/* ----- Talent and stat editors ----- */
+.editor{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--border);padding-top:14px}
+.ed-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ed-head strong{font-size:15px}
+.check{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--text)}
+.check input{width:17px;height:17px;accent-color:var(--purple);margin:0}
+.stat-edit{display:grid;grid-template-columns:1fr 110px auto;gap:8px;align-items:end}
+.kv{display:grid;grid-template-columns:1fr 110px auto;gap:8px;align-items:end}
+
 .results-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.res{background:#120c1b;border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px}
-.res span{color:var(--good);font-weight:700}
+.res{background:#120c1b;border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.res span{color:var(--good);font-weight:700;text-align:right}
+.res.hi{grid-column:1/-1;background:linear-gradient(135deg,#1c1230,#130d1d);border-color:#4a2c72}
+.res.hi span{font-size:20px}
+
 footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
-@media(max-width:640px){.grid-3,.results-grid,.talent-fx{grid-template-columns:1fr}h1{font-size:32px}.wrap{padding:20px 14px 44px}}
+@media(max-width:640px){.grid-3,.grid-2,.results-grid{grid-template-columns:1fr}.t-grid{grid-template-columns:1fr 1fr}h1{font-size:32px}.wrap{padding:20px 14px 44px}.stat-edit,.kv{grid-template-columns:1fr 90px auto}}
 </style>
 </head>
 <body>
@@ -86,7 +143,6 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
       <a href="/">Home</a>
       <a href="/crate">CRate</a>
       <a href="/quiz">XQuizIt</a>
-      <a href="/portfolio">Portfolio</a>
     </div>
   </nav>
 </header>
@@ -95,7 +151,7 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
 
   <section class="hero">
     <h1>Calculator</h1>
-    <p class="tagline">RPM, damage, and roll math. The screenshot reader is in beta.</p>
+    <p class="tagline">RPM and damage math, plus a screenshot reader for weapon cards (beta).</p>
   </section>
 
   <div class="tabs" role="tablist" aria-label="Calculator sections">
@@ -134,7 +190,7 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
     <h2>Screenshot reader</h2>
     <div class="beta-head">
       <span class="pill">Beta</span>
-      <p>Choose a weapon screenshot, paste an Imgur link, or load a sample. OCR fills in the fields, but it can misread numbers and talent text, so check each value before you trust the results.</p>
+      <p>Choose a weapon screenshot, paste an Imgur link, or load a sample. The reader fills in the card below. OCR can still misread text, so check the values against the screenshot.</p>
     </div>
 
     <div class="row">
@@ -143,48 +199,78 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
       <input type="text" id="img-url" placeholder="Paste Imgur link and press Enter">
     </div>
 
-    <div class="field">
-      <label for="img-sample">Or load a sample from the screenshots</label>
-      <select id="img-sample"><option value="">Choose a sample</option></select>
+    <div class="row">
+      <select id="img-sample" style="max-width:320px"><option value="">Load a sample</option></select>
+      <button type="button" id="img-run" class="btn primary" disabled>Read screenshot</button>
     </div>
-
-    <img id="img-preview" class="preview" alt="Screenshot preview" hidden>
-
-    <button type="button" id="img-run" class="btn primary" disabled>Run OCR</button>
     <p id="img-status" class="status" aria-live="polite"></p>
 
+    <div class="gun-card" id="gun-card" aria-label="Weapon card"></div>
+
     <div class="inner">
-      <h3>Weapon</h3>
-      <div class="field"><label for="w-name">Name</label><input type="text" id="w-name" placeholder="Weapon name"></div>
+      <h3>Results</h3>
+      <div id="r-grid" class="results-grid"></div>
+    </div>
+
+    <div class="inner">
+      <h3>Gun values</h3>
+      <div class="grid-2">
+        <div class="field"><label for="g-name">Name</label><input type="text" id="g-name"></div>
+        <div class="field"><label for="g-banner">Banner (e.g. Planetary Primary)</label><input type="text" id="g-banner"></div>
+        <div class="field"><label for="g-lvl">Level</label><input type="number" id="g-lvl" inputmode="numeric"></div>
+        <div class="field"><label for="g-ammo">Ammo type</label><input type="text" id="g-ammo"></div>
+      </div>
       <div class="grid-3">
-        <div class="field"><label for="w-dmg">Shown DMG</label><input type="number" id="w-dmg" inputmode="decimal"></div>
-        <div class="field"><label for="w-dmg-pct">DMG bonus (%)</label><input type="number" id="w-dmg-pct" inputmode="decimal"></div>
-        <div class="field"><label for="w-mag">MAG</label><input type="number" id="w-mag" inputmode="decimal"></div>
-        <div class="field"><label for="w-rpm">Shown RPM</label><input type="number" id="w-rpm" inputmode="decimal"></div>
-        <div class="field"><label for="w-rpm-pct">RPM bonus (%)</label><input type="number" id="w-rpm-pct" inputmode="decimal"></div>
+        <div class="field"><label for="g-dmg">DMG shown</label><input type="number" id="g-dmg" inputmode="decimal"></div>
+        <div class="field"><label for="g-dmg-pct">DMG bonus (%)</label><input type="number" id="g-dmg-pct" inputmode="decimal"></div>
+        <div class="field"><label for="g-mag">MAG shown</label><input type="number" id="g-mag" inputmode="decimal"></div>
+        <div class="field"><label for="g-rpm">RPM shown</label><input type="number" id="g-rpm" inputmode="decimal"></div>
+        <div class="field"><label for="g-rpm-pct">RPM bonus (%)</label><input type="number" id="g-rpm-pct" inputmode="decimal"></div>
+        <div class="field"><label for="g-mag-pct">MAG bonus (%)</label><input type="number" id="g-mag-pct" inputmode="decimal"></div>
+      </div>
+      <div class="field"><label for="g-footer">Collection footer</label><input type="text" id="g-footer"></div>
+      <div>
+        <div class="lbl" style="margin-bottom:6px">Stats</div>
+        <div id="g-stats" style="display:flex;flex-direction:column;gap:8px"></div>
+        <button type="button" id="g-stat-add" class="btn small" style="margin-top:8px">Add stat</button>
       </div>
       <p id="img-derived" class="derived"></p>
     </div>
 
     <div class="inner">
       <h3>Talents</h3>
-      <p class="muted">Tick a talent to include it. Its damage and RPM values come from the text; edit them if they look wrong.</p>
-      <div id="img-talents"></div>
+      <p class="muted">Tick a talent to include it. Click a talent to edit its values. Stats only appear on talents that change them.</p>
+      <div id="t-grid" class="t-grid"></div>
+      <div id="t-editor" class="editor" hidden></div>
     </div>
 
-    <div class="inner">
-      <h3>Results</h3>
-      <div id="img-results" class="results-grid"></div>
-    </div>
+    <details>
+      <summary>OCR text</summary>
+      <pre id="ocr-raw"></pre>
+    </details>
   </section>
 
 </main>
 
 <footer>my-music.site</footer>
 
+<datalist id="stat-keys">
+  <option value="Accuracy"></option>
+  <option value="Kick"></option>
+  <option value="Range"></option>
+  <option value="Weight"></option>
+  <option value="Reload"></option>
+  <option value="Draw"></option>
+  <option value="Recoil"></option>
+  <option value="Spread"></option>
+  <option value="Handling"></option>
+  <option value="Stability"></option>
+  <option value="Sway"></option>
+</datalist>
+
 <script>
 /* core:start */
-// Shared math. Formulas match the RPM, Damage and Roll tabs.
+// Shared math. The RPM and damage formulas match the RPM and Damage tabs.
 var FUNCTIONAL_RPM = [
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
     21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38,
@@ -194,175 +280,347 @@ var FUNCTIONAL_RPM = [
     792, 990, 1320, 1980, 3960
 ];
 
+var STAT_NAMES = ["Accuracy", "Kick", "Range", "Weight", "Reload", "Draw", "Recoil", "Spread", "Handling", "Stability", "Sway"];
+var STAT_RE = new RegExp("\\b(" + STAT_NAMES.join("|") + ")\\b", "i");
+var BANNER_RE = /(Primary|Secondary|Unique|Rare|Epic|Legendary|Common|Special|Heavy|Melee|Pistol|Sniper|Launcher)/i;
+
 function num(v) {
     var n = parseFloat(v);
     return isFinite(n) ? n : 0;
 }
 
-// Effective RPM: base / (1 - stat) / (1 - talent) / ...
 function rpmEffective(base, statPct, talentPcts) {
     var r = base / (1 - statPct / 100);
     talentPcts.forEach(function (p) { r = r / (1 - p / 100); });
     return r;
 }
 
-// Largest functional RPM at or below the effective RPM (-Infinity when none).
 function functionalRpm(eff) {
     return Math.max.apply(null, FUNCTIONAL_RPM.filter(function (v) { return v <= eff; }));
 }
 
-// Effective damage: base * (1 + stat) * (1 + talent 1) * (1 + talent 2) * HSM
 function damageEffective(base, statPct, t1Pct, t2Pct, hsm) {
     return base * (1 + statPct / 100) * (1 + t1Pct / 100) * (1 + t2Pct / 100) * hsm;
 }
 
 // Actual fire rate after the 66-tick cycle.
 function actualRpm(rpm) {
-    if (!isFinite(rpm)) return 3960;
+    if (!isFinite(rpm) || rpm <= 0) return 3960;
     var sps = rpm / 60;
     var ticks = Math.ceil(66 / sps);
     return Math.floor((66 / ticks) * 60);
 }
 
-// The screenshot shows values with the stat bonus already applied, so divide it back out.
-// Damage shown = base * (1 + d); RPM shown = base / (1 - r).
-function baseFromShown(w) {
-    return {
-        dmg: w.dmgShown / (1 + w.dmgPct / 100),
-        rpm: w.rpmShown * (1 - w.rpmPct / 100)
-    };
-}
-
-// Results for a weapon with its talent toggles applied.
-function weaponCalc(w) {
-    var base = baseFromShown(w);
-    var dmgMult = 1;
-    var rpmTalents = [];
-    w.talents.forEach(function (t) {
-        if (!t.enabled) return;
-        dmgMult *= 1 + t.dmg / 100;
-        if (t.rpm) rpmTalents.push(t.rpm);
-    });
-    var dmg = base.dmg * (1 + w.dmgPct / 100) * dmgMult;
-    var rpm = rpmEffective(base.rpm, w.rpmPct, rpmTalents);
-    var armored = dmg * 0.7;
-    return {
-        base: base,
-        dmg: dmg,
-        armored: armored,
-        rpm: rpm,
-        actual: actualRpm(rpm),
-        functional: functionalRpm(rpm),
-        stk: Math.ceil(100 / dmg),
-        stkA: Math.ceil(100 / armored)
-    };
-}
-
-// Header: name, shown DMG, DMG bonus, shown RPM, RPM bonus, MAG.
-function parseHeader(text) {
-    var lines = text.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
-    var res = { name: "", dmgShown: 0, dmgPct: 0, rpmShown: 0, rpmPct: 0, mag: 0, found: false };
-    if (lines.length) res.name = lines[0].replace(/\s*LVL.*$/i, "").trim();
-
-    var i = lines.findIndex(function (l) { return /\bDMG\b/i.test(l); });
-    if (i < 0) return res;
-
-    // Drop "(22 to 32)" ranges so only the "+x%" bonuses remain.
-    var pcts = (lines[i].replace(/\([^)]*\)/g, "").match(/\+\s*\d+(?:\.\d+)?\s*%/g)) || [];
-    if (pcts[0]) res.dmgPct = num(pcts[0].replace(/[+%\s]/g, ""));
-    if (pcts[1]) res.rpmPct = num(pcts[1].replace(/[+%\s]/g, ""));
-
-    for (var j = i + 1; j < Math.min(i + 3, lines.length); j++) {
-        var nums = lines[j].match(/\d+(?:\.\d+)?/g);
-        if (nums && nums.length >= 3) {
-            res.dmgShown = +nums[0];
-            res.rpmShown = +nums[1];
-            res.mag = +nums[2];
-            res.found = true;
-            break;
-        }
+function canonStat(s) {
+    for (var i = 0; i < STAT_NAMES.length; i++) {
+        if (STAT_NAMES[i].toLowerCase() === s.toLowerCase()) return STAT_NAMES[i];
     }
-    return res;
+    return s;
 }
 
-// Talent blocks start with "Name | Level N" or "Name | Unlocks @ Level N".
-function parseTalents(text) {
-    var lines = text.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
+// Drop "(22 to 32)" style ranges so only the bonus remains.
+function stripRanges(s) {
+    return s.replace(/\([^()]*\)/g, " ").replace(/\(?-?\d+(?:\.\d+)?\s*to\s*-?\d+(?:\.\d+)?\)?/gi, " ");
+}
+
+// First signed percentage in a line, e.g. "+26.1%" or "-18%". Returns null if none.
+function firstPct(s) {
+    var t = stripRanges(s).replace(/(\d+)-(\d)%/g, "$1.$2%"); // OCR reads "20.4%" as "20-4%"
+    var m = t.match(/([+\-–—−]?)\s*(\d+(?:\.\d+)?)\s*%/);
+    if (!m) return null;
+    var v = parseFloat(m[2]);
+    // OCR often reads the "+" sign as an extra leading digit ("419.2%" for "+19.2%").
+    if (v >= 100 && m[1] === "") v = parseFloat(m[2].slice(1));
+    return /[\-–—−]/.test(m[1]) ? -v : v;
+}
+
+// Bonuses for DMG, RPM and MAG on the header line.
+function headerBonuses(line) {
+    var up = line.toUpperCase();
+    var keys = [["dmg", "DMG"], ["rpm", "RPM"], ["mag", "MAG"]]
+        .map(function (k) { return { id: k[0], pos: up.indexOf(k[1]) }; })
+        .filter(function (k) { return k.pos >= 0; })
+        .sort(function (a, b) { return a.pos - b.pos; });
+    var out = {};
+    keys.forEach(function (k, i) {
+        var end = i + 1 < keys.length ? keys[i + 1].pos : line.length;
+        var seg = line.slice(k.pos + 3, end);
+        var pct = firstPct(seg);
+        // Some OCR reads lose the "%" and read "26.1%" as "262"; use the three digits as a last resort.
+        if (pct === null) {
+            var bare = seg.match(/(?:^|\D)(\d{3})(?!\d)/);
+            if (bare) pct = +bare[1] / 10;
+        }
+        out[k.id] = pct;
+    });
+    return out;
+}
+
+// Shown values. OCR may put them on one line ("15.1 1855 73") or on separate lines in any order.
+function findValues(lines, start, end) {
+    var same = null;
+    for (var j = start; j < Math.min(start + 3, end); j++) {
+        var m = lines[j].match(/(\d+\.\d+|\d+)\s+(\d{2,5})\s+(\d{1,3})\b/);
+        if (m) { same = { dmg: +m[1], rpm: +m[2], mag: +m[3] }; break; }
+    }
+    if (same) return same;
+
+    var nums = [];
+    for (var k = start; k < Math.min(start + 10, end); k++) {
+        if (/^\d+(\.\d+)?$/.test(lines[k])) nums.push(lines[k]);
+    }
+    var dmg = nums.find(function (n) { return /\./.test(n); });
+    if (dmg === undefined) return null;
+    var rest = nums.filter(function (n) { return n !== dmg; });
+    var rpm = rest.find(function (n) { return /^\d{3,4}$/.test(n); });
+    if (rpm === undefined) return null;
+    var mag = rest.find(function (n) { return /^\d{1,3}$/.test(n) && n !== rpm; });
+    return { dmg: +dmg, rpm: +rpm, mag: mag !== undefined ? +mag : 0 };
+}
+
+function cleanName(s) {
+    return (s || "")
+        .replace(/\s+[A-Za-z]{0,3}\s*\d+\s*$/, "")
+        .replace(/[^A-Za-z0-9 '\-&.]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+// Accepts OCR errors in the unlock word, e.g. "Uniocks @ Level 36".
+function isTalentHeader(l) {
+    return (/\|/.test(l) || /\bU\w*\s*@?\s*(Level|Lvl)/i.test(l)) && /(Level|Lvl)\s*\d+\s*$/i.test(l);
+}
+
+// Talent blocks: "Name | Level 9" or "Name | Unlocks @ Level 9", then the description.
+function parseTalents(lines) {
     var talents = [];
     var cur = null;
     lines.forEach(function (l) {
-        // Headers look like "Name | Level 9" or "Name | Unlocks @ Level 9". "LVL 51" is the weapon level, not a talent.
-        if (/\|\s*(Unlocks\s*@\s*)?Level\s*\d+\s*$/.test(l) || /Unlocks\s*@\s*Level\s*\d+\s*$/.test(l) || /\|\s*Level\s*\d+\s*$/.test(l)) {
-            var name = l.replace(/\|?\s*(Unlocks\s*@\s*)?Level\s*\d+\s*$/, "").replace(/\|\s*$/, "").trim();
-            cur = { name: name, desc: "", dmg: 0, rpm: 0, conditional: false, enabled: false, source: "" };
+        if (isTalentHeader(l)) {
+            var name = l.replace(/\s*\|.*$/, "").replace(/\s+U\w*\s*@?\s*(Level|Lvl)\s*\d+\s*$/i, "")
+                        .replace(/^\d+\s+/, "").trim();
+            if (!name) name = "Talent " + (talents.length + 1);
+            var lvl = l.match(/(\d+)\s*$/);
+            cur = { name: name, level: lvl ? +lvl[1] : 0, desc: "", dmg: 0, rpm: 0, stats: {}, mode: "gun", conditional: false, enabled: false, source: "" };
             talents.push(cur);
             return;
         }
         if (!cur) return;
-        if (/^\d+\s+Talents?/i.test(l) || /^From the/i.test(l)) { cur = null; return; }
+        if (/^\d+\s*Talents?/i.test(l) || /^Ammo type/i.test(l) || /^From the/i.test(l)) { cur = null; return; }
         cur.desc += (cur.desc ? " " : "") + l;
     });
     talents.forEach(parseEffects);
     return talents;
 }
 
-// Pull damage and RPM percentages out of each sentence of a talent.
+// Pull damage, RPM and stat percentages from each sentence of a talent.
 function parseEffects(t) {
-    // Hide decimal points while splitting, so "34.3%" is not cut into two sentences.
+    // Hide decimal points while splitting, so "34.3%" stays in one sentence.
     var sentences = (t.desc.replace(/(\d)\.(\d)/g, "$1\u0001$2").match(/[^.!?]+[.!?]?/g) || [])
         .map(function (s) { return s.replace(/\u0001/g, "."); });
     var sources = [];
     sentences.forEach(function (s) {
         var cond = /\b(if|while|when|under|below|above|per|for every)\b/i.test(s);
         var chance = s.match(/(\d+(?:\.\d+)?)%\s*chance/i);
-        var amt = s.match(/(\d+(?:\.\d+)?)%\s*(?:more|extra|increased|additional)?\s*damage/i);
+        var mult = chance ? (+chance[1]) / 100 : 1;
+        var used = false;
+
+        // Damage: "27% more damage" or "damage is increased by 3.7%"
+        var amt = s.match(/(\d+(?:\.\d+)?)%\s*(?:more|extra|increased|additional|bonus)?\s*damage/i) ||
+                  s.match(/damage[^.%]*?(?:increased|boosted|raised)\s*by\s*(\d+(?:\.\d+)?)%/i);
         if (amt) {
-            var v = +amt[1];
-            if (chance) v = v * (+chance[1]) / 100;
-            // Effects that land on the target are off by default.
-            if (/\btake\b/i.test(s)) cond = true;
-            t.dmg += v;
-            t.conditional = t.conditional || cond;
-            sources.push(s.trim());
+            t.dmg += (+amt[1]) * mult;
+            used = true;
         }
-        var rate = s.match(/(\d+(?:\.\d+)?)%\s*(?:faster|increased|more)?\s*(?:fire rate|rate of fire|rpm)/i);
+
+        // Fire rate
+        var rate = s.match(/(\d+(?:\.\d+)?)%\s*(?:faster|increased|more|bonus)?\s*(?:fire\s*rate|rate\s*of\s*fire|rpm|firing\s*speed)/i);
         if (rate) {
-            t.rpm += +rate[1];
+            t.rpm += (+rate[1]) * mult;
+            used = true;
+        }
+
+        // Other stats: "5% accuracy", "reload reduced by 15%"
+        var reduced = /reduc|decreas|less|lower|slower/i.test(s);
+        var sm = s.match(/(\d+(?:\.\d+)?)%\s*(?:more|less|increased|reduced|faster|slower|bonus)?\s*(Accuracy|Kick|Range|Weight|Reload|Draw|Recoil|Spread|Handling|Stability|Sway)/i);
+        var sm2 = s.match(/(Accuracy|Kick|Range|Weight|Reload|Draw|Recoil|Spread|Handling|Stability|Sway)[^.%]*?(?:increased|reduced|decreased|boosted|raised)\s*by\s*(\d+(?:\.\d+)?)%/i);
+        if (sm || sm2) {
+            var key = canonStat(sm ? sm[2] : sm2[1]);
+            var val = sm ? +sm[1] : +sm2[2];
+            if (reduced) val = -val;
+            t.stats[key] = (t.stats[key] || 0) + val * mult;
+            used = true;
+        }
+
+        // Effects on the target (e.g. "make them take 10% more damage") are off by default.
+        if (used && /\btake\b/i.test(s)) cond = true;
+        if (used) {
             t.conditional = t.conditional || cond;
             sources.push(s.trim());
         }
     });
     t.dmg = Math.round(t.dmg * 100) / 100;
     t.rpm = Math.round(t.rpm * 100) / 100;
+    Object.keys(t.stats).forEach(function (k) { t.stats[k] = Math.round(t.stats[k] * 100) / 100; });
     t.source = sources.join(" ");
-    t.enabled = false;
     return t;
 }
 
-// Samples are the four screenshots, typed the way OCR would read them.
+// Whole weapon card from OCR text.
+function parseWeapon(text) {
+    var lines = text.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
+    var w = {
+        name: cleanName(lines[0] || ""), banner: "", lvl: 1,
+        dmg: { shown: 0, pct: 0 }, rpm: { shown: 0, pct: 0 }, mag: { shown: 0, pct: 0 },
+        stats: [], ammo: "", footer: "", talents: [], found: false
+    };
+
+    var lvl = (lines[0] || "").match(/L[VY]L\.?\s*(\d+)/i);
+    if (lvl) w.lvl = +lvl[1];
+
+    var hi = lines.findIndex(function (l) { return /DMG|RPM|MAG/i.test(l); });
+    if (hi >= 0) {
+        // The label line and its bonus line can be separate in OCR output, so read a few lines together.
+        var b = headerBonuses(lines.slice(hi, hi + 3).join(" | "));
+        if (b.dmg !== null && b.dmg !== undefined) w.dmg.pct = b.dmg;
+        if (b.rpm !== null && b.rpm !== undefined) w.rpm.pct = b.rpm;
+        if (b.mag !== null && b.mag !== undefined) w.mag.pct = b.mag;
+        var headEnd = lines.length;
+        var tStart = lines.findIndex(isTalentHeader);
+        if (tStart >= 0) headEnd = tStart;
+        var v = findValues(lines, hi + 1, headEnd);
+        if (v) {
+            w.dmg.shown = v.dmg;
+            w.rpm.shown = v.rpm;
+            w.mag.shown = v.mag;
+            w.found = true;
+        }
+    }
+
+    for (var i = 1; i < Math.min(4, lines.length); i++) {
+        if (BANNER_RE.test(lines[i]) && lines[i].indexOf("|") === -1 && lines[i].length < 40) {
+            w.banner = lines[i].replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[^A-Za-z ]/g, " ").replace(/\s+/g, " ").trim();
+            break;
+        }
+    }
+
+    var tIdx = lines.findIndex(isTalentHeader);
+    var countIdx = lines.findIndex(function (l) { return /\d+\s*Talents?\b/i.test(l); });
+    var end = lines.length;
+    [tIdx, countIdx].forEach(function (x) { if (x >= 0 && x < end) end = x; });
+
+    var seen = {};
+    for (var k = (hi >= 0 ? hi + 1 : 1); k < end; k++) {
+        var sm = lines[k].match(STAT_RE);
+        if (!sm) continue;
+        var key = canonStat(sm[1]);
+        // OCR often puts the value on the line below (or above) its label.
+        var p = firstPct(lines[k]);
+        var nearby = [k + 1, k - 1, k + 2];
+        for (var q = 0; p === null && q < nearby.length; q++) {
+            var idx = nearby[q];
+            if (idx >= 0 && idx < end && !STAT_RE.test(lines[idx])) p = firstPct(lines[idx]);
+        }
+        if (p === null || seen[key]) continue;
+        // Kick and Weight are shown as reductions in these screenshots, and OCR often drops the minus sign.
+        if (key === "Kick" || key === "Weight") p = -Math.abs(p);
+        seen[key] = true;
+        w.stats.push({ key: key, pct: p });
+    }
+
+    var ammo = text.match(/Ammo\s*type\s*:?\s*([A-Za-z]+)/i);
+    if (ammo) w.ammo = ammo[1].toUpperCase();
+
+    var foot = lines.find(function (l) { return /^From the/i.test(l); });
+    if (foot) w.footer = foot;
+
+    if (tIdx >= 0) w.talents = parseTalents(lines.slice(tIdx));
+    return w;
+}
+
+// Computed values for the card with talent toggles applied.
+function computeWeapon(w) {
+    var base = {
+        dmg: w.dmg.shown / (1 + w.dmg.pct / 100),
+        rpm: w.rpm.shown * (1 - w.rpm.pct / 100)
+    };
+    var gunMult = 1, indepPct = 0, rpmTalents = [];
+    var statTotals = {};
+    w.stats.forEach(function (s) { statTotals[s.key] = (statTotals[s.key] || 0) + s.pct; });
+
+    w.talents.forEach(function (t) {
+        if (!t.enabled) return;
+        if (t.mode === "independent") indepPct += t.dmg;
+        else gunMult *= 1 + t.dmg / 100;
+        if (t.rpm) rpmTalents.push(t.rpm);
+        Object.keys(t.stats).forEach(function (k) { statTotals[k] = (statTotals[k] || 0) + t.stats[k]; });
+    });
+
+    var perShot = base.dmg * (1 + w.dmg.pct / 100) * gunMult;
+    var rpmEff = rpmEffective(base.rpm, w.rpm.pct, rpmTalents);
+    var actual = actualRpm(rpmEff);
+    var sps = actual / 60;
+    var armored = perShot * 0.7;
+    var stk = Math.ceil(100 / perShot);
+    var stkA = Math.ceil(100 / armored);
+    var indepPerShot = base.dmg * indepPct / 100;
+    var gunDps = perShot * sps;
+    var indepDps = indepPerShot * sps;
+
+    return {
+        base: base,
+        perShot: perShot,
+        armored: armored,
+        rpmEff: rpmEff,
+        functional: functionalRpm(rpmEff),
+        actual: actual,
+        shotsPerSec: sps,
+        gunDps: gunDps,
+        indepPerShot: indepPerShot,
+        indepDps: indepDps,
+        totalDps: gunDps + indepDps,
+        stk: stk,
+        stkA: stkA,
+        ttk: sps > 0 && isFinite(stk) ? (stk - 1) / sps : Infinity,
+        statTotals: statTotals
+    };
+}
+
+// Samples are the four screenshots, written the way the screenshots show them.
 var SAMPLES = [
     { label: "Slow Yo Roll", text:
 "Slow Yo Roll LVL 1\n" +
 "Cosmic Unique\n" +
-"DMG+26.1% RPM+19.2% MAG+18\n" +
+"DMG +26.1% RPM +19.2% MAG +18\n" +
 "15.1 1855 73\n" +
-"5 Talents\n" +
+"Accuracy +20%\n" +
+"Kick -18%\n" +
+"Range +32%\n" +
+"Weight -6.5%\n" +
+"5 Talents Ammo type: SMG\n" +
 "Critical Hit | Level 9\n" +
 "Each bullet has a 40% chance to land a critical hit, dealing 28.3% more damage. Additionally, there is a 10% chance to deal 75% extra damage.\n" +
 "Strength In Numbers | Level 23\n" +
 "Damage is increased by 3.7% for every person within 37.4 feet, your special teammates add 10% instead, up to a maximum of 34.4%.\n" +
 "Frost | Level 25\n" +
 "Each hit has a 38% chance to freeze the target for 13.5 seconds, slowing their speed by 42% percent, and applying 1 damage every 6.2 seconds.\n" +
-"aricose Veins | Level 38\n" +
+"Varicose Veins | Level 38\n" +
 "Each hit has a 19.8% chance to inflict Bleeding on the target for 15.1 seconds, dealing 4.7 damage and making them take 10% more damage. Bleeding targets take damage more often when moving.\n" +
 "Tug | Level 35\n" +
-"Players have a 7.8% chance to be pulled with 27.2x force when shot with this weapon." },
+"Players have a 7.8% chance to be pulled with 27.2x force when shot with this weapon.\n" +
+"From the Velkon Autumn Breeze Collection" },
     { label: "Bicentennial Dragon Tommygun", text:
 "Bicentennial Dragon Tommygun LVL 51\n" +
 "Intergalactic Primary\n" +
 "DMG (22 to 32) +30.4% RPM (22 to 32) +31.6% MAG (79 to 86) +16\n" +
 "24.8 975 81\n" +
-"5 Talents\n" +
+"Accuracy (22 to 32) +25.3%\n" +
+"Kick (-22 to -32) -28.8%\n" +
+"Range (22 to 32) +26%\n" +
+"Weight (-5 to -10) -8.4%\n" +
+"Reload (15 to 25) +19.7%\n" +
+"Draw (15 to 25) +15.3%\n" +
+"5 Talents Ammo type: SMG\n" +
 "Shellshock | Level 9\n" +
 "Every kill, you get another explosive talent.\n" +
 "Speedforce | Level 17\n" +
@@ -372,13 +630,18 @@ var SAMPLES = [
 "Crystal Cavern | Level 39\n" +
 "You have a 1/4000 (1/2718 at PLAYER LVL 200) chance of obtaining a crystal when identifying a body with this item out.\n" +
 "Mark | Level 43\n" +
-"Anyone you hit with this weapon will be marked for your teammates to see through walls for (5-15) 10.7 seconds." },
+"Anyone you hit with this weapon will be marked for your teammates to see through walls for (5-15) 10.7 seconds.\n" +
+"From the Velkon Independence Bonanza Collection" },
     { label: "Aurvandil ARX-160", text:
 "Aurvandil ARX-160 LVL 11\n" +
 "Planetary Primary\n" +
 "DMG (20 to 30) +23.2% RPM (20 to 30) +24.9% MAG (30 to 32) +7\n" +
 "20.9 1092 31\n" +
-"4 Talents\n" +
+"Accuracy (20 to 30) +21.9%\n" +
+"Kick (-20 to -30) -23.5%\n" +
+"Range (25 to 45) +26.8%\n" +
+"Weight (-5 to -7) -6%\n" +
+"4 Talents Ammo type: SMG\n" +
 "Critical Hit | Level 6\n" +
 "Each bullet has a 40% chance to land a critical hit, dealing (25-35) 34.3% more damage.\n" +
 "Explosive | Unlocks @ Level 18\n" +
@@ -386,13 +649,18 @@ var SAMPLES = [
 "Tesla | Unlocks @ Level 27\n" +
 "Each hit has a (5-10) 7% chance to zap the target (5-10) 9.1 times for (4-6) 5.3 damage every (3-6) 3.8 seconds.\n" +
 "Suds | Unlocks @ Level 36\n" +
-"On hit, you have a (10-20) 19.4% chance to inflict (75-95) 80.6% friction reduction for (5-10) 5.3 seconds." },
+"On hit, you have a (10-20) 19.4% chance to inflict (75-95) 80.6% friction reduction for (5-10) 5.3 seconds.\n" +
+"From the Velkon Halloween 2024 Collection" },
     { label: "Aurvandil CF05", text:
 "Aurvandil CF05 LVL 1\n" +
 "Planetary Primary\n" +
 "DMG +28.9% RPM +20.4% MAG +8\n" +
 "23.2 942 38\n" +
-"4 Talents\n" +
+"Accuracy +27.2%\n" +
+"Kick -25.6%\n" +
+"Range +30.7%\n" +
+"Weight -6.9%\n" +
+"4 Talents Ammo type: SMG\n" +
 "Desperate Times | Unlocks @ Level 7\n" +
 "Your weapon will do 27% more damage if you are under 61.8% health.\n" +
 "Replenish | Unlocks @ Level 17\n" +
@@ -400,7 +668,8 @@ var SAMPLES = [
 "EMP | Unlocks @ Level 19\n" +
 "Each hit has a 100% chance to disable one of your target's talents, if their current weapon has any, for 3.6 seconds.\n" +
 "Wild X | Unlocks @ Level 40\n" +
-"After a kill, you have a 25.5% chance to add a random talent to your gun of any tier." }
+"After a kill, you have a 25.5% chance to add a random talent to your gun of any tier.\n" +
+"From the Velkon Halloween 2024 Collection" }
 ];
 /* core:end */
 
@@ -461,152 +730,351 @@ function calculateDamage() {
     var box = document.getElementById("img-box");
     var fileInput = document.getElementById("img-file");
     var urlInput = document.getElementById("img-url");
-    var preview = document.getElementById("img-preview");
     var runBtn = document.getElementById("img-run");
     var statusEl = document.getElementById("img-status");
     var sampleSel = document.getElementById("img-sample");
-    var talentsEl = document.getElementById("img-talents");
-    var resultsEl = document.getElementById("img-results");
+    var card = document.getElementById("gun-card");
+    var tGrid = document.getElementById("t-grid");
+    var tEditor = document.getElementById("t-editor");
+    var rGrid = document.getElementById("r-grid");
+    var statsEl = document.getElementById("g-stats");
     var derivedEl = document.getElementById("img-derived");
+    var rawEl = document.getElementById("ocr-raw");
 
     var canvas = null;
-    var weapon = { name: "", dmgShown: 0, dmgPct: 0, rpmShown: 0, rpmPct: 0, mag: 0, talents: [] };
+    var selected = -1;
+    var w = blankWeapon();
 
-    var fieldIds = { name: "w-name", dmgShown: "w-dmg", dmgPct: "w-dmg-pct", mag: "w-mag", rpmShown: "w-rpm", rpmPct: "w-rpm-pct" };
+    function blankWeapon() {
+        return { name: "", banner: "", lvl: 1, dmg: { shown: 0, pct: 0 }, rpm: { shown: 0, pct: 0 }, mag: { shown: 0, pct: 0 },
+                 stats: [], ammo: "", footer: "", talents: [], found: false };
+    }
 
+    function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+    }
+    function signed(v) { return (v > 0 ? "+" : "") + (Math.round(v * 10) / 10); }
     function setStatus(text) { statusEl.textContent = text; }
 
-    function fillFields() {
-        document.getElementById(fieldIds.name).value = weapon.name;
-        ["dmgShown", "dmgPct", "mag", "rpmShown", "rpmPct"].forEach(function (k) {
-            document.getElementById(fieldIds[k]).value = weapon[k] || "";
+    /* ----- Gun values <-> state ----- */
+    function fillGun() {
+        document.getElementById("g-name").value = w.name;
+        document.getElementById("g-banner").value = w.banner;
+        document.getElementById("g-lvl").value = w.lvl || "";
+        document.getElementById("g-ammo").value = w.ammo;
+        document.getElementById("g-footer").value = w.footer;
+        document.getElementById("g-dmg").value = w.dmg.shown || "";
+        document.getElementById("g-dmg-pct").value = w.dmg.pct || "";
+        document.getElementById("g-rpm").value = w.rpm.shown || "";
+        document.getElementById("g-rpm-pct").value = w.rpm.pct || "";
+        document.getElementById("g-mag").value = w.mag.shown || "";
+        document.getElementById("g-mag-pct").value = w.mag.pct || "";
+        renderStatEditor();
+    }
+
+    function readGun() {
+        w.name = document.getElementById("g-name").value;
+        w.banner = document.getElementById("g-banner").value;
+        w.lvl = num(document.getElementById("g-lvl").value);
+        w.ammo = document.getElementById("g-ammo").value.toUpperCase();
+        w.footer = document.getElementById("g-footer").value;
+        w.dmg.shown = num(document.getElementById("g-dmg").value);
+        w.dmg.pct = num(document.getElementById("g-dmg-pct").value);
+        w.rpm.shown = num(document.getElementById("g-rpm").value);
+        w.rpm.pct = num(document.getElementById("g-rpm-pct").value);
+        w.mag.shown = num(document.getElementById("g-mag").value);
+        w.mag.pct = num(document.getElementById("g-mag-pct").value);
+    }
+
+    function renderStatEditor() {
+        statsEl.innerHTML = "";
+        w.stats.forEach(function (s, i) {
+            var row = document.createElement("div");
+            row.className = "stat-edit";
+            var key = document.createElement("input");
+            key.type = "text"; key.value = s.key; key.setAttribute("list", "stat-keys");
+            key.setAttribute("aria-label", "Stat name");
+            key.oninput = function () { s.key = canonStat(key.value.trim()); refresh(); };
+            var pct = document.createElement("input");
+            pct.type = "number"; pct.step = "any"; pct.inputMode = "decimal"; pct.value = s.pct;
+            pct.setAttribute("aria-label", "Stat bonus percent");
+            pct.oninput = function () { s.pct = num(pct.value); refresh(); };
+            var del = document.createElement("button");
+            del.type = "button"; del.className = "btn small"; del.textContent = "Remove";
+            del.onclick = function () { w.stats.splice(i, 1); renderStatEditor(); refresh(); };
+            row.appendChild(key); row.appendChild(pct); row.appendChild(del);
+            statsEl.appendChild(row);
         });
     }
 
-    function readFields() {
-        weapon.name = document.getElementById(fieldIds.name).value;
-        ["dmgShown", "dmgPct", "mag", "rpmShown", "rpmPct"].forEach(function (k) {
-            weapon[k] = num(document.getElementById(fieldIds[k]).value);
-        });
+    document.getElementById("g-stat-add").onclick = function () {
+        w.stats.push({ key: "Accuracy", pct: 0 });
+        renderStatEditor();
+        refresh();
+    };
+
+    ["g-name", "g-banner", "g-lvl", "g-ammo", "g-footer", "g-dmg", "g-dmg-pct", "g-rpm", "g-rpm-pct", "g-mag", "g-mag-pct"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", function () { readGun(); refresh(); });
+    });
+
+    /* ----- Card ----- */
+    function statBig(label, v) {
+        var shown = v.shown ? (label === "DMG" ? Math.round(v.shown * 10) / 10 : Math.round(v.shown)) : "–";
+        return '<div class="gc-stat"><span class="gc-label">' + label + '</span>' +
+               '<span class="gc-big">' + esc(shown) + '</span>' +
+               '<span class="gc-sup ' + (v.pct < 0 ? "neg" : "") + '">' + (v.pct ? signed(v.pct) + "%" : "") + '</span></div>';
     }
 
-    function renderResults() {
-        if (!weapon.dmgShown || !weapon.rpmShown) {
-            derivedEl.textContent = "Enter the shown DMG and RPM to see results.";
-            resultsEl.innerHTML = "";
+    function renderCard() {
+        var talentHtml = w.talents.map(function (t, i) {
+            return '<div class="gc-t ' + (t.enabled ? "on" : "off") + '" data-idx="' + i + '">' +
+                   '<div class="gc-tname">' + esc(t.name) + ' <i>| Level ' + esc(t.level) + '</i>' +
+                   (t.mode === "independent" ? '<em>independent</em>' : '') + '</div>' +
+                   (t.desc ? '<p>' + esc(t.desc) + '</p>' : '') + '</div>';
+        }).join("");
+
+        var statRows = w.stats.map(function (s) {
+            var width = Math.min(100, Math.max(6, Math.abs(s.pct) * 2.5));
+            return '<div class="gc-row"><span class="gc-k">' + esc(s.key) + '</span>' +
+                   '<span class="gc-bar"><i style="width:' + width + '%;background:' + (s.pct < 0 ? "#ff6b6b" : "#3ddc84") + '"></i></span>' +
+                   '<b class="' + (s.pct < 0 ? "neg" : "") + '">' + signed(s.pct) + '%</b></div>';
+        }).join("");
+
+        card.innerHTML =
+            '<div class="gc-top"><div class="gc-name">' + esc(w.name || "Weapon name") + '</div>' +
+            '<div class="gc-lvl">LVL ' + esc(w.lvl || 1) + '<small>XP: 0/100</small></div></div>' +
+            '<div class="gc-banner">' + esc(w.banner || "Banner") + '</div>' +
+            '<div class="gc-main">' + statBig("DMG", w.dmg) + statBig("RPM", w.rpm) + statBig("MAG", w.mag) + '</div>' +
+            (statRows ? '<div class="gc-rows">' + statRows + '</div>' : '') +
+            '<div class="gc-meta"><span class="gc-red">' + (w.talents.length || 0) + ' Talents</span>' +
+            '<span class="gc-blue">Ammo type: ' + esc(w.ammo || "–") + '</span></div>' +
+            '<div class="gc-talents">' + talentHtml + '</div>' +
+            (w.footer ? '<div class="gc-foot">' + esc(w.footer) + '</div>' : '');
+    }
+
+    card.addEventListener("click", function (e) {
+        var row = e.target.closest(".gc-t");
+        if (!row) return;
+        var i = +row.getAttribute("data-idx");
+        var t = w.talents[i];
+        if (!t) return;
+        t.enabled = !t.enabled;
+        refresh();
+        renderGrid();
+        if (selected === i) renderEditor();
+    });
+
+    /* ----- Talent grid ----- */
+    function chipsFor(t) {
+        var out = [];
+        if (t.dmg) out.push('<span class="chip ' + (t.mode === "independent" ? "ind" : "") + '">' +
+            (t.mode === "independent" ? "Separate " : "DMG ") + signed(t.dmg) + '%</span>');
+        if (t.rpm) out.push('<span class="chip">RPM ' + signed(t.rpm) + '%</span>');
+        Object.keys(t.stats).forEach(function (k) {
+            if (!t.stats[k]) return;
+            out.push('<span class="chip acc">' + esc(k) + ' ' + signed(t.stats[k]) + '%</span>');
+        });
+        if (t.conditional) out.push('<span class="chip cond">conditional</span>');
+        return out.length ? out.join("") : '<span class="t-empty">No numeric effect</span>';
+    }
+
+    function renderGrid() {
+        tGrid.innerHTML = "";
+        if (!w.talents.length) {
+            tGrid.innerHTML = '<p class="muted">No talents yet. Read a screenshot or load a sample.</p>';
             return;
         }
-        var c = weaponCalc(weapon);
+        w.talents.forEach(function (t, i) {
+            var tile = document.createElement("div");
+            tile.className = "tile " + (t.enabled ? "" : "off") + (i === selected ? " sel" : "");
+            tile.setAttribute("role", "button");
+            tile.setAttribute("tabindex", "0");
+            tile.innerHTML =
+                '<div class="tile-top"><input type="checkbox" aria-label="Include ' + esc(t.name) + '"' + (t.enabled ? " checked" : "") + '>' +
+                '<span class="tile-name">' + esc(t.name) + '</span></div>' +
+                '<div class="tile-lvl">Level ' + esc(t.level) + '</div>' +
+                '<div class="chips">' + chipsFor(t) + '</div>';
+            var cb = tile.querySelector("input");
+            cb.addEventListener("click", function (e) { e.stopPropagation(); });
+            cb.addEventListener("change", function () {
+                t.enabled = cb.checked;
+                refresh();
+                renderGrid();
+                if (selected === i) renderEditor();
+            });
+            tile.addEventListener("click", function () { selected = i; renderGrid(); renderEditor(); });
+            tile.addEventListener("keydown", function (e) {
+                if (e.key === "Enter") { selected = i; renderGrid(); renderEditor(); }
+            });
+            tGrid.appendChild(tile);
+        });
+    }
+
+    /* ----- Talent editor ----- */
+    function fieldRow(label, el) {
+        var f = document.createElement("div");
+        f.className = "field";
+        var l = document.createElement("label");
+        l.textContent = label;
+        f.appendChild(l);
+        f.appendChild(el);
+        return f;
+    }
+    function textInput(value, onInput) {
+        var el = document.createElement("input");
+        el.type = "text"; el.value = value;
+        el.oninput = function () { onInput(el.value); };
+        return el;
+    }
+    function numInput(value, onInput) {
+        var el = document.createElement("input");
+        el.type = "number"; el.step = "any"; el.inputMode = "decimal"; el.value = value;
+        el.oninput = function () { onInput(num(el.value)); };
+        return el;
+    }
+
+    function renderEditor() {
+        var t = w.talents[selected];
+        if (!t) { tEditor.hidden = true; tEditor.innerHTML = ""; return; }
+        tEditor.hidden = false;
+        tEditor.innerHTML = "";
+
+        var head = document.createElement("div");
+        head.className = "ed-head";
+        var title = document.createElement("strong");
+        title.textContent = "Editing " + t.name;
+        head.appendChild(title);
+        var enabled = document.createElement("label");
+        enabled.className = "check";
+        var en = document.createElement("input");
+        en.type = "checkbox"; en.checked = t.enabled;
+        en.onchange = function () { t.enabled = en.checked; refresh(); renderGrid(); };
+        enabled.appendChild(en);
+        enabled.appendChild(document.createTextNode(" Included"));
+        head.appendChild(enabled);
+        tEditor.appendChild(head);
+
+        var g = document.createElement("div");
+        g.className = "grid-2";
+        g.appendChild(fieldRow("Name", textInput(t.name, function (v) { t.name = v; refresh(); renderGrid(); })));
+        g.appendChild(fieldRow("Level", numInput(t.level, function (v) { t.level = v; refresh(); renderGrid(); })));
+        tEditor.appendChild(g);
+
+        var mode = document.createElement("select");
+        [["gun", "Changes the gun's damage"], ["independent", "Separate damage (not in gun damage)"]].forEach(function (o) {
+            var op = document.createElement("option");
+            op.value = o[0]; op.textContent = o[1];
+            if (t.mode === o[0]) op.selected = true;
+            mode.appendChild(op);
+        });
+        mode.onchange = function () { t.mode = mode.value; refresh(); renderGrid(); };
+        tEditor.appendChild(fieldRow("Damage applies to", mode));
+
+        var g2 = document.createElement("div");
+        g2.className = "grid-2";
+        g2.appendChild(fieldRow("Damage (%)", numInput(t.dmg, function (v) { t.dmg = v; refresh(); renderGrid(); })));
+        g2.appendChild(fieldRow("RPM (%)", numInput(t.rpm, function (v) { t.rpm = v; refresh(); renderGrid(); })));
+        tEditor.appendChild(g2);
+
+        var cond = document.createElement("label");
+        cond.className = "check";
+        var cc = document.createElement("input");
+        cc.type = "checkbox"; cc.checked = t.conditional;
+        cc.onchange = function () { t.conditional = cc.checked; refresh(); renderGrid(); };
+        cond.appendChild(cc);
+        cond.appendChild(document.createTextNode(" Conditional (only applies sometimes)"));
+        tEditor.appendChild(cond);
+
+        var desc = document.createElement("textarea");
+        desc.value = t.desc;
+        desc.oninput = function () { t.desc = desc.value; refresh(); };
+        tEditor.appendChild(fieldRow("Description", desc));
+
+        var statBox = document.createElement("div");
+        statBox.className = "field";
+        var sl = document.createElement("div");
+        sl.className = "lbl";
+        sl.textContent = "Other stats this talent changes";
+        statBox.appendChild(sl);
+        Object.keys(t.stats).forEach(function (k) {
+            var row = document.createElement("div");
+            row.className = "kv";
+            var kin = textInput(k, function () {});
+            kin.setAttribute("list", "stat-keys");
+            kin.setAttribute("aria-label", "Stat name");
+            var pin = numInput(t.stats[k], function (v) { t.stats[k] = v; refresh(); renderGrid(); });
+            var del = document.createElement("button");
+            del.type = "button"; del.className = "btn small"; del.textContent = "Remove";
+            del.onclick = function () { delete t.stats[k]; renderEditor(); refresh(); renderGrid(); };
+            kin.onchange = function () {
+                var nk = canonStat(kin.value.trim());
+                if (nk && nk !== k) {
+                    t.stats[nk] = t.stats[k];
+                    delete t.stats[k];
+                    renderEditor(); refresh(); renderGrid();
+                }
+            };
+            row.appendChild(kin); row.appendChild(pin); row.appendChild(del);
+            statBox.appendChild(row);
+        });
+        var add = document.createElement("button");
+        add.type = "button"; add.className = "btn small"; add.textContent = "Add stat";
+        add.onclick = function () { t.stats["Accuracy"] = t.stats["Accuracy"] || 0; renderEditor(); refresh(); renderGrid(); };
+        statBox.appendChild(add);
+        tEditor.appendChild(statBox);
+
+        if (t.source) {
+            var src = document.createElement("p");
+            src.className = "muted";
+            src.textContent = "Read from: " + t.source;
+            tEditor.appendChild(src);
+        }
+    }
+
+    /* ----- Results ----- */
+    function renderResults() {
+        if (!w.dmg.shown || !w.rpm.shown) {
+            rGrid.innerHTML = '<p class="muted" style="grid-column:1/-1">Enter the shown DMG and RPM to see results.</p>';
+            derivedEl.textContent = "";
+            return;
+        }
+        var c = computeWeapon(w);
         derivedEl.textContent = "Base damage " + c.base.dmg.toFixed(2) + " · Base RPM " + Math.round(c.base.rpm);
         var rows = [
-            ["Damage", c.dmg.toFixed(2)],
-            ["Armored damage", c.armored.toFixed(2)],
-            ["Shots to kill (100 HP)", isFinite(c.stk) ? c.stk : "∞"],
-            ["Shots to kill armor", isFinite(c.stkA) ? c.stkA : "∞"],
-            ["Effective RPM", isFinite(c.rpm) ? c.rpm.toFixed(0) : "∞"],
-            ["Actual RPM", c.actual],
-            ["Functional RPM", isFinite(c.functional) ? c.functional : "∞"]
+            ["hi", "Total DPS", c.totalDps.toFixed(1)],
+            ["", "Damage per shot", c.perShot.toFixed(2)],
+            ["", "Armored damage per shot", c.armored.toFixed(2)],
+            ["", "Gun DPS", c.gunDps.toFixed(1)],
+            ["", "Separate DPS", c.indepDps.toFixed(1)],
+            ["", "Actual RPM", c.actual],
+            ["", "Effective RPM", isFinite(c.rpmEff) ? Math.round(c.rpmEff) : "∞"],
+            ["", "Functional RPM", isFinite(c.functional) ? c.functional : "∞"],
+            ["", "Shots to kill (100 HP)", isFinite(c.stk) ? c.stk : "∞"],
+            ["", "Shots to kill armor", isFinite(c.stkA) ? c.stkA : "∞"],
+            ["", "Time to kill (s)", isFinite(c.ttk) ? c.ttk.toFixed(2) : "∞"]
         ];
-        resultsEl.innerHTML = rows.map(function (r) {
-            return '<div class="res">' + r[0] + '<span>' + r[1] + '</span></div>';
+        rGrid.innerHTML = rows.map(function (r) {
+            return '<div class="res ' + r[0] + '">' + esc(r[1]) + '<span>' + esc(r[2]) + '</span></div>';
         }).join("");
     }
 
-    function renderTalents() {
-        talentsEl.innerHTML = "";
-        if (!weapon.talents.length) {
-            var none = document.createElement("p");
-            none.className = "muted";
-            none.textContent = "No talents found yet.";
-            talentsEl.appendChild(none);
-            return;
-        }
-        weapon.talents.forEach(function (t, idx) {
-            var card = document.createElement("div");
-            card.className = "talent";
-
-            var top = document.createElement("div");
-            top.className = "talent-top";
-
-            var cb = document.createElement("input");
-            cb.type = "checkbox";
-            cb.checked = t.enabled;
-            cb.id = "t-on-" + idx;
-            cb.setAttribute("aria-label", "Include " + t.name);
-            cb.onchange = function () { t.enabled = cb.checked; renderResults(); };
-
-            var nameIn = document.createElement("input");
-            nameIn.type = "text";
-            nameIn.value = t.name;
-            nameIn.setAttribute("aria-label", "Talent name");
-            nameIn.onchange = function () { t.name = nameIn.value; };
-
-            top.appendChild(cb);
-            top.appendChild(nameIn);
-            if (t.conditional) {
-                var tag = document.createElement("span");
-                tag.className = "tag";
-                tag.textContent = "conditional";
-                top.appendChild(tag);
-            }
-            card.appendChild(top);
-
-            var fx = document.createElement("div");
-            fx.className = "talent-fx";
-            fx.appendChild(makeNumField("Damage (%)", t.dmg, function (v) { t.dmg = v; renderResults(); }));
-            fx.appendChild(makeNumField("RPM (%)", t.rpm, function (v) { t.rpm = v; renderResults(); }));
-            card.appendChild(fx);
-
-            if (t.source) {
-                var src = document.createElement("p");
-                src.className = "src";
-                src.textContent = "Read from: " + t.source;
-                card.appendChild(src);
-            }
-            talentsEl.appendChild(card);
-        });
-    }
-
-    function makeNumField(label, value, onChange) {
-        var wrap = document.createElement("div");
-        wrap.className = "field";
-        var l = document.createElement("label");
-        l.textContent = label;
-        var input = document.createElement("input");
-        input.type = "number";
-        input.step = "any";
-        input.inputMode = "decimal";
-        input.value = value;
-        input.oninput = function () { onChange(num(input.value)); };
-        wrap.appendChild(l);
-        wrap.appendChild(input);
-        return wrap;
-    }
-
-    function applyWeapon(w) {
-        weapon = w;
-        fillFields();
-        renderTalents();
+    function refresh() {
+        renderCard();
         renderResults();
     }
 
-    function loadFromText(text) {
-        var h = parseHeader(text);
-        var talents = parseTalents(text);
-        applyWeapon({
-            name: h.name,
-            dmgShown: h.dmgShown, dmgPct: h.dmgPct,
-            rpmShown: h.rpmShown, rpmPct: h.rpmPct,
-            mag: h.mag, talents: talents
-        });
-        if (!h.found) {
-            setStatus("Could not read the header numbers. Enter them by hand and check the talents.");
-        } else {
-            setStatus("Filled in from the screenshot. Check the values before you trust the results.");
-        }
+    function applyWeapon(parsed) {
+        w = parsed;
+        selected = -1;
+        fillGun();
+        renderGrid();
+        tEditor.hidden = true;
+        refresh();
     }
 
-    // Sample dropdown
+    /* ----- Samples ----- */
     SAMPLES.forEach(function (s, i) {
         var opt = document.createElement("option");
         opt.value = String(i);
@@ -615,20 +1083,14 @@ function calculateDamage() {
     });
     sampleSel.onchange = function () {
         if (sampleSel.value === "") return;
-        loadFromText(SAMPLES[+sampleSel.value].text);
-        setStatus("Loaded " + SAMPLES[+sampleSel.value].label + ". Check the values before you trust the results.");
+        var s = SAMPLES[+sampleSel.value];
+        rawEl.textContent = s.text;
+        applyWeapon(parseWeapon(s.text));
+        setStatus("Loaded " + s.label + ".");
     };
 
-    // Manual edits to the header fields
-    Object.keys(fieldIds).forEach(function (k) {
-        document.getElementById(fieldIds[k]).addEventListener("input", function () {
-            readFields();
-            renderResults();
-        });
-    });
-
-    // Loading images
-    function loadOcr() {
+    /* ----- Images and OCR ----- */
+    function loadScript() {
         if (window.Tesseract) return Promise.resolve();
         return new Promise(function (resolve, reject) {
             var s = document.createElement("script");
@@ -637,6 +1099,46 @@ function calculateDamage() {
             s.onerror = function () { reject(new Error("Could not load the OCR library.")); };
             document.head.appendChild(s);
         });
+    }
+
+    // One worker, reused for every screenshot, so only the first read pays the start-up cost.
+    var workerPromise = null;
+    function getWorker() {
+        if (!workerPromise) {
+            workerPromise = loadScript()
+                .then(function () { return Tesseract.createWorker("eng"); })
+                .then(function (wk) {
+                    return wk.setParameters({ tessedit_pageseg_mode: "11", preserve_interword_spaces: "1" }).then(function () { return wk; });
+                })
+                .catch(function (err) { workerPromise = null; throw err; });
+        }
+        return workerPromise;
+    }
+
+    // Grey-scale, stretch contrast, and scale up small text before OCR.
+    function preprocess(src) {
+        var scale = Math.min(src.width < 700 ? 3 : 2, 2400 / src.width);
+        var c = document.createElement("canvas");
+        c.width = Math.round(src.width * scale);
+        c.height = Math.round(src.height * scale);
+        var ctx = c.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(src, 0, 0, c.width, c.height);
+        var d = ctx.getImageData(0, 0, c.width, c.height);
+        var px = d.data, lo = 255, hi = 0, i;
+        for (i = 0; i < px.length; i += 4) {
+            var y = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+            px[i] = px[i + 1] = px[i + 2] = y;
+            if (y < lo) lo = y;
+            if (y > hi) hi = y;
+        }
+        var span = Math.max(1, hi - lo);
+        for (i = 0; i < px.length; i += 4) {
+            var v = (px[i] - lo) * 255 / span;
+            px[i] = px[i + 1] = px[i + 2] = v;
+        }
+        ctx.putImageData(d, 0, 0);
+        return c;
     }
 
     function loadImage(src) {
@@ -649,10 +1151,8 @@ function calculateDamage() {
                     canvas.width = img.width;
                     canvas.height = img.height;
                     canvas.getContext("2d").drawImage(img, 0, 0);
-                    preview.src = canvas.toDataURL();
-                    preview.hidden = false;
                     runBtn.disabled = false;
-                    setStatus("Image loaded. Run OCR when ready.");
+                    setStatus("Screenshot loaded. Read it when ready.");
                     resolve();
                 } catch (err) {
                     reject(new Error("This image could not be read."));
@@ -664,12 +1164,10 @@ function calculateDamage() {
     }
 
     box.onclick = function () { fileInput.click(); };
-
     fileInput.onchange = function () {
         if (!fileInput.files[0]) return;
         loadImage(URL.createObjectURL(fileInput.files[0])).catch(function (e) { setStatus(e.message); });
     };
-
     urlInput.onkeydown = function (e) {
         if (e.key !== "Enter") return;
         var id = urlInput.value.trim().split("/").pop();
@@ -680,32 +1178,28 @@ function calculateDamage() {
     runBtn.onclick = function () {
         if (!canvas) return;
         runBtn.disabled = true;
-        setStatus("Loading OCR…");
-        loadOcr()
-            .then(function () {
-                setStatus("OCR running…");
-                return Tesseract.recognize(canvas, "eng");
-            })
+        var t0 = Date.now();
+        setStatus("Reading screenshot…");
+        getWorker()
+            .then(function (wk) { return wk.recognize(preprocess(canvas)); })
             .then(function (r) {
-                loadFromText(r.data.text);
+                var text = r.data.text;
+                rawEl.textContent = text;
+                applyWeapon(parseWeapon(text));
+                setStatus("Read in " + ((Date.now() - t0) / 1000).toFixed(1) + " s. " +
+                          (w.found ? "Check the values against the screenshot." : "Could not find the header numbers. Enter them by hand."));
             })
-            .catch(function (err) {
-                setStatus("OCR failed: " + err.message);
-            })
-            .then(function () {
-                runBtn.disabled = false;
-            });
+            .catch(function (err) { setStatus("OCR failed: " + err.message); })
+            .then(function () { runBtn.disabled = false; });
     };
 
-    renderResults();
+    applyWeapon(blankWeapon());
 })();
 
-/* Initial values for the RPM and damage tabs. */
+/* Initial tab and live recalculation for the RPM and damage tabs. */
 showTab(1);
-
-/* Live recalculation for the three math tabs. */
-[["baseRpm", "rpmStat", "rpmTalent", "rpmTalent2"]].forEach(function (ids) {
-    ids.forEach(function (id) { document.getElementById(id).addEventListener("input", calculateRPM); });
+["baseRpm", "rpmStat", "rpmTalent", "rpmTalent2"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", calculateRPM);
 });
 ["baseDamage", "damageStat", "talent1", "talent2", "hsmLimb"].forEach(function (id) {
     document.getElementById(id).addEventListener("input", calculateDamage);
