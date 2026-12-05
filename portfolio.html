@@ -166,21 +166,26 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
   <h2 id="tools">Quick access</h2>
   <h3 class="subhead">Personal projects</h3>
   <section class="tools" aria-label="Personal projects">
+    <a class="tool" href="/xquizit/"><div class="with-logo"><img class="proj-logo" src="/brand/xquizit.png" alt="XQuizIt logo" width="28" height="28"><strong>XQuizIt</strong></div><span>Live quiz platform</span></a>
     <a class="tool" href="/crate"><div class="with-logo"><img class="proj-logo" src="/brand/crate.png" alt="CRate logo" width="28" height="28"><strong>CRate</strong></div><span>Ratings dashboard and album browser</span></a>
     <a class="tool" href="/calculator"><strong>Calculator</strong><span>RPM and loot calculator</span></a>
     <a class="tool" href="/gods"><strong>God picker</strong><span>Random god for SMITE 1 and SMITE 2</span></a>
-    <a class="tool" href="/quiz"><div class="with-logo"><img class="proj-logo" src="/brand/xquizit.png" alt="XQuizIt logo" width="28" height="28"><strong>XQuizIt</strong></div><span>Live quiz platform</span></a>
   </section>
 
   <h2 id="projects">Featured projects</h2>
   <section class="featured" aria-label="Featured projects">
 
     <article class="card feature">
-      <div class="meta"><span class="pill live">Web app</span><span>Games</span></div>
+      <div class="meta"><span class="pill live">Web app</span><span>Games · Top project</span></div>
       <h3 class="with-logo"><img class="proj-logo" src="/brand/xquizit.png" alt="" width="28" height="28">XQuizIt</h3>
-      <p>Host live quiz rooms from your own browser. Write questions with optional images, share a room link, or list the room as open or password-protected, and score answers as players submit them. No accounts or database are needed.</p>
-      <div class="stack"><span>React</span><span>TypeScript</span><span>Vite</span><span>WebSockets</span><span>Cloudflare Workers</span></div>
-      <div class="links"><a href="/quiz">Open the quiz</a><a href="https://github.com/BrandonHfx/BrandonHfx.github.io/tree/main/quiz/app">Source</a></div>
+      <p>A real-time multiplayer quiz platform. Hosts run classic or category-board quizzes with text, single- and multi-answer multiple-choice questions, and pictures. Players join by room code from any device and see scores as the host marks answers.</p>
+      <ul>
+        <li>Serverless backend on Cloudflare Workers: one Durable Object per room over WebSockets, and a D1 database for accounts, game history, leaderboards, and a shared quiz library with voting.</li>
+        <li>Accounts with salted password hashing, sessions, and recovery codes, plus a developer dashboard with usage analytics, moderator roles, account bans, room closing, and an audit log.</li>
+        <li>Covered by 98 server tests and Playwright browser tests, with a code-split client and long-term asset caching.</li>
+      </ul>
+      <div class="stack"><span>React</span><span>TypeScript</span><span>Vite</span><span>WebSockets</span><span>Cloudflare Workers</span><span>Durable Objects</span><span>D1</span><span>Playwright</span></div>
+      <div class="links"><a href="/xquizit/">Open XQuizIt</a></div>
     </article>
 
     <article class="card">
@@ -227,7 +232,7 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
   <h2 id="archived">Archived</h2>
   <section class="featured" aria-label="Archived projects">
     <article class="card archived">
-      <div class="meta"><span class="pill maint">Retired</span><span>Game server · 2019–2025 · no longer in service</span></div>
+      <div class="meta"><span class="pill maint">Deprecated</span><span>Game server · 2019–2025 · no longer in service</span></div>
       <h3>Garry's Mod Trouble in Terrorist Town Server</h3>
       <p>A custom TTT gamemode and server that ran for 100–300 players, with 200+ concurrent users. The work covered the gamemode, MySQL-backed player data, a Redis client, and a Discord relay for moderation and announcements.</p>
       <ul>
@@ -252,7 +257,7 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
       </ul>
     </article>
     <article class="job">
-      <div class="job-head"><h3>Service Technician</h3><span class="when">Sep 2023 – Present</span></div>
+      <div class="job-head"><h3>Technical Specialist / Web Developer</h3><span class="when">Sep 2023 – Present</span></div>
       <p class="org">Coffee Tech Services, Dartmouth, NS</p>
       <ul>
         <li>Troubleshoot hardware and system faults, reducing repeat service calls by 80%.</li>
@@ -276,7 +281,7 @@ footer{color:#756b80;text-align:center;font-size:12px;margin-top:40px}
     </div>
     <div class="card skill-group">
       <h4>Tools and platforms</h4>
-      <div class="chips"><span>React</span><span>Vite</span><span>Cloudflare</span><span>MySQL</span><span>Redis</span><span>AWS</span><span>Git</span></div>
+      <div class="chips"><span>React</span><span>Vite</span><span>Cloudflare Workers</span><span>Durable Objects</span><span>D1</span><span>WebSockets</span><span>Playwright</span><span>MySQL</span><span>Redis</span><span>AWS</span><span>Git</span></div>
     </div>
   </section>
 
