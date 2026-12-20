@@ -486,7 +486,33 @@ a.ar-title:hover{color:#d9c7ff;text-decoration:underline;text-underline-offset:3
 .tut-sub{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--border)}
 .tut-sub h3{margin:0 0 12px;font-size:15px;color:var(--purple-soft)}
 .tut-sub>p{margin:14px 0 0;font-size:13px}
+.tut-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tut-skip{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;cursor:pointer}
+.tut-skip input{accent-color:var(--purple)}
 @media(max-width:600px){.tut-card{padding:30px 20px 22px}.tut-card h2{font-size:21px}}
+
+/* ================= CLOUD SYNC GISTS ================= */
+.gist-bar{margin-bottom:16px}
+.gist-bar[hidden],body[data-state=loading] .gist-bar{display:none}
+.gist-tabs{display:flex;gap:8px;overflow-x:auto;padding:3px}
+.gist-tab{flex:none;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 16px;border-radius:999px;background:#171021;border:1px solid var(--border);color:var(--muted);font-size:14px;font-weight:600;cursor:pointer}
+.gist-tab[aria-pressed=true]{background:#2b1742;border-color:var(--purple);color:var(--text)}
+.gist-tab.busy{opacity:.6}
+.gist-tab:focus-visible{outline:2px solid #b67cff99;outline-offset:1px}
+.gist-note{margin:8px 4px 0;color:#ffb3c8;font-size:13px}
+.gist-note[hidden]{display:none}
+.gist-form{display:grid;gap:12px}
+.gist-form label{display:grid;gap:5px;color:var(--muted);font-size:13px}
+.gist-form .artist-search{width:100%;background-image:none;padding:11px 14px}
+.gist-form .btn-primary{justify-content:center}
+.gist-form .btn-primary:disabled{opacity:.6;cursor:default}
+.gist-list{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+.gist-list:empty{display:none}
+.gist-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:#160f20}
+.gist-list li>div{min-width:0}
+.gist-list strong,.gist-list span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gist-list span{color:var(--muted);font-size:12px}
+.load-options{background:none;border:0;padding:4px 8px;color:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body data-state="loading">
@@ -500,7 +526,7 @@ a.ar-title:hover{color:#d9c7ff;text-decoration:underline;text-underline-offset:3
 <button id="playlistsBtn" class="home-btn">Playlists</button>
 <button id="requestBtn" class="home-btn">Request</button>
 <input id="artistSearch" class="artist-search" type="search" placeholder="Search artists or songs…" aria-label="Search artists or songs" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="artistSuggest" aria-autocomplete="list">
-<label id="fileLabel" class="file-label icon-btn" title="Load ratings JSON (hold to save a stats card, Shift-click for the guide)" aria-label="Load ratings JSON"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h8V4"/><path d="M8 14h8v6H8z"/></svg><input id="fileInput" type="file" accept=".json,application/json"></label>
+<label id="fileLabel" class="file-label icon-btn" title="Load ratings (hold to save a stats card, Shift-click to always show the options)" aria-label="Load ratings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h8V4"/><path d="M8 14h8v6H8z"/></svg><input id="fileInput" type="file" accept=".json,application/json"></label>
 <button id="refreshBtn" class="home-btn icon-btn refresh-btn" type="button" hidden aria-label="New ratings available. Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3.5M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3.5M20 20v-4h-4"/></svg></button>
 <div id="artistSuggest" class="suggest" role="listbox" hidden></div>
 </div>
@@ -508,6 +534,11 @@ a.ar-title:hover{color:#d9c7ff;text-decoration:underline;text-underline-offset:3
 </header>
 <div id="refreshTip" class="refresh-tip" role="status" aria-live="polite">New ratings available</div>
 <div class="wrap">
+
+<div id="gistBar" class="gist-bar" hidden>
+<div id="gistTabs" class="gist-tabs" role="group" aria-label="Ratings to show"></div>
+<p id="gistNote" class="gist-note" role="status" hidden></p>
+</div>
 
 <section id="landing" aria-live="polite">
 <div class="landing-card">
@@ -631,7 +662,7 @@ a.ar-title:hover{color:#d9c7ff;text-decoration:underline;text-underline-offset:3
 <div id="reqGrid" class="req-grid"></div>
 </section>
 </main>
-<footer><div id="dataSource"></div></footer>
+<footer><div id="dataSource"></div><button type="button" id="loadOptionsBtn" class="load-options">Load options</button></footer>
 </div>
 
 <nav class="mnav" aria-label="Main navigation">
@@ -643,7 +674,7 @@ a.ar-title:hover{color:#d9c7ff;text-decoration:underline;text-underline-offset:3
 <button type="button" data-go="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search</button>
 </nav>
 
-<!-- ================= TUTORIAL (first visit, or shift-click the load button) ================= -->
+<!-- ================= LOAD POPUP (first visit, or the load button) ================= -->
 <div id="tutorial" class="tut-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
 <div class="tut-card">
  <button type="button" id="tutClose" class="tut-close" aria-label="Close guide">×</button>
@@ -653,8 +684,26 @@ a.ar-title:hover{color:#d9c7ff;text-decoration:underline;text-underline-offset:3
   <p>Browse the ratings and see what's here.</p>
   <div class="tut-choices">
    <button type="button" id="tutView" class="btn-primary">Start exploring</button>
-   <button type="button" id="tutUpload" class="tut-alt">Have your own ratings? <span>Upload them</span></button>
+   <div class="tut-row">
+    <button type="button" id="tutFile" class="home-btn">Load a ratings file</button>
+    <button type="button" id="tutGist" class="home-btn">Cloud sync Gists</button>
+   </div>
+   <button type="button" id="tutUpload" class="tut-alt">New here? <span>Set up your own ratings</span></button>
   </div>
+  <label class="tut-skip"><input id="tutSkip" type="checkbox"> Don't show this again when I click the load button</label>
+ </div>
+
+ <div id="tutGists" class="hidden">
+  <h2>Cloud sync Gists</h2>
+  <p>Add a Gist from Star Ratings cloud sync and it gets its own tab. Gists are remembered in this browser only.</p>
+  <form id="gistForm" class="gist-form">
+   <label>Gist link or ID<input id="gistInput" class="artist-search" type="text" autocomplete="off" spellcheck="false" placeholder="https://gist.github.com/you/…" required></label>
+   <label>Tab name (optional)<input id="gistName" class="artist-search" type="text" autocomplete="off" maxlength="40" placeholder="My ratings"></label>
+   <p id="gistMsg" class="landing-msg" role="alert" hidden></p>
+   <button type="submit" id="gistSave" class="btn-primary">Save Gist</button>
+  </form>
+  <ul id="gistList" class="gist-list"></ul>
+  <div class="tut-nav"><button type="button" id="gistBack" class="home-btn">Back</button><button type="button" id="gistDone" class="home-btn">Done</button></div>
  </div>
 
  <div id="tutSteps" class="hidden">
@@ -662,12 +711,11 @@ a.ar-title:hover{color:#d9c7ff;text-decoration:underline;text-underline-offset:3
   <p>Rate songs in Spotify with a plugin, export them, then load the file here. Follow these steps in order.</p>
   <ol class="tut-steps">
    <li><strong>Install Spicetify.</strong> Spicetify is a free tool that adds plugins to the Spotify desktop app. Follow the <a href="https://spicetify.app/docs/getting-started" target="_blank" rel="noopener">Spicetify getting-started guide</a>, then run:<code class="tut-code">spicetify backup apply</code></li>
-   <li><strong>Get the Star Ratings plugin.</strong> Download it from the <a href="https://github.com/BrandonHfx/spicetify-salt-music" target="_blank" rel="noopener">custom plugin directory</a>. Run <code>spicetify config-dir</code> to find your Spicetify folder, then put <code>star-ratings.js</code> in its <strong>Extensions</strong> subfolder.</li>
-   <li><strong>Turn it on.</strong> Run these two commands, then restart Spotify:<code class="tut-code">spicetify config extensions star-ratings.js
-spicetify apply</code></li>
-   <li><strong>Rate your songs.</strong> Click the stars on a track, or press Ctrl + Alt + 1 through 0 while a song plays.</li>
+   <li><strong>Open the Spicetify Marketplace.</strong> Open <strong>Marketplace</strong> in Spotify. If it isn't there, follow the <a href="https://github.com/spicetify/marketplace/wiki/Installation" target="_blank" rel="noopener">Marketplace install guide</a> first.</li>
+   <li><strong>Install the plugin.</strong> In Marketplace, go to Extensions, search for <strong>Salt</strong> and click <strong>Show more</strong> until <a href="https://github.com/BrandonHfx/spicetify-salt-music" target="_blank" rel="noopener">Salts Music</a> by BrandonHfx appears. Install it, and reload Spotify if asked.</li>
+   <li><strong>Rate your songs.</strong> Click the stars on a track.</li>
    <li><strong>Export your ratings.</strong> Open the Star Ratings settings in Spotify, find Export ratings, and click <strong>Export To File</strong>. This saves <code>ratings-export.json</code>.</li>
-   <li><strong>Load them here.</strong> Click the load icon in the header and choose that file, or drop it anywhere on this page. Shift-click the icon any time to reopen this guide.</li>
+   <li><strong>Load them here.</strong> Click the load icon in the header, choose <strong>Load a ratings file</strong> and pick that file, or drop it anywhere on this page. If you turned the popup off, Shift-click the icon or use Load options at the bottom of the page.</li>
   </ol>
   <div class="tut-sub">
    <h3>Optional: automatic updates with cloud sync</h3>
@@ -675,8 +723,9 @@ spicetify apply</code></li>
     <li><strong>Create a GitHub token.</strong> Go to <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">github.com/settings/tokens</a>, choose Generate new token (classic), tick only the <strong>gist</strong> scope, and copy the token that starts with ghp_. GitHub only shows it once.</li>
     <li><strong>Create a Gist.</strong> Go to <a href="https://gist.github.com" target="_blank" rel="noopener">gist.github.com</a>, name the file <strong>ratings_export.json</strong>, put <code>{}</code> as the content, choose Create secret gist, and copy the Gist ID from the page URL.</li>
     <li><strong>Connect the plugin.</strong> In Star Ratings settings, paste the token and Gist ID, then turn on <strong>Cloud sync</strong>.</li>
+    <li><strong>Add it here.</strong> After the first sync, open <button type="button" id="tutStepsGist" class="load-options" style="font-size:inherit;padding:0">Cloud sync Gists</button> and paste the Gist link or ID. Never paste your token here, the page doesn't need it.</li>
    </ol>
-   <p>This page loads its own built-in Gist, so cloud sync only shows your ratings here if the page is set up with your Gist ID. Otherwise use Export To File and the load icon.</p>
+   <p>Your ratings get their own tab, and the page checks for updates while it's open.</p>
   </div>
   <div class="tut-nav"><button type="button" id="tutBack" class="home-btn">Back</button><button type="button" id="tutDone" class="btn-primary">Got it</button></div>
  </div>
@@ -780,6 +829,7 @@ function applyData(){
  if(tracks.length)setLandingMsg("");
  buildArtists();
  buildPlaylists();
+ metaRatedUrls=new Set(); // matches found against the previous library may not apply to this one
  refreshRequestedAgainstLibrary();
 }
 function setLandingMsg(text){landingMsg.textContent=text;landingMsg.hidden=!text}
@@ -838,8 +888,10 @@ function weightedSample(pool,weights,n,rng){
  return out;
 }
 const FEATURED_KEY="featuredDailyPick2";
-function loadFeaturedCache(){try{return JSON.parse(localStorage.getItem(FEATURED_KEY)||"null")}catch{return null}}
-function saveFeaturedCache(c){try{localStorage.setItem(FEATURED_KEY,JSON.stringify(c))}catch{}}
+// Each library keeps its own picks, so switching Gist tabs doesn't reshuffle them.
+function featuredKey(){return FEATURED_KEY+(fileLoaded?":file":activeGist===RATINGS_GIST?"":":"+activeGist.id)}
+function loadFeaturedCache(){try{return JSON.parse(localStorage.getItem(featuredKey())||"null")}catch{return null}}
+function saveFeaturedCache(c){try{localStorage.setItem(featuredKey(),JSON.stringify(c))}catch{}}
 function recencySpan(list){
  const times=list.map(ratedAtMs),hasTime=times.some(ms=>ms!=null);
  let newest=null,oldest=null;
@@ -1653,49 +1705,86 @@ function sourceNote(){
 // The sync script PATCHes https://api.github.com/gists/<id> whenever ratings-export.json changes.
 // Load order: Gist first, then the ratings-export.json hosted alongside this page on GitHub
 // (fallback), then manual import.
-const RATINGS_GIST={id:"585ebcb7bf69836c17f0f11859b8ca27",file:"ratings_export.json"};
+// Visitors can save more Gists; each gets a tab, and the list lives in this browser's localStorage.
+// Reading a Gist only needs its ID, so no token is ever asked for or stored.
+const RATINGS_GIST={id:"585ebcb7bf69836c17f0f11859b8ca27",file:"ratings_export.json",name:"CRate"};
 const GIST_POLL_MS=30000;
-let gistEtag=null,gistText=null,pendingGistText=null,gistPolling=false;
+const GISTS_KEY="savedGists",ACTIVE_GIST_KEY="activeGist";
+function loadSavedGists(){
+ try{
+  const v=JSON.parse(localStorage.getItem(GISTS_KEY)||"[]");
+  return (Array.isArray(v)?v:[]).filter(g=>g&&/^[0-9a-f]+$/.test(g.id)&&g.id!==RATINGS_GIST.id&&typeof g.name==="string").map(g=>({id:g.id,name:g.name}));
+ }catch{return[]}
+}
+function saveGists(){try{localStorage.setItem(GISTS_KEY,JSON.stringify(savedGists));return true}catch{return false}}
+let savedGists=loadSavedGists(),activeGist=RATINGS_GIST;
+try{const id=localStorage.getItem(ACTIVE_GIST_KEY);activeGist=savedGists.find(g=>g.id===id)||RATINGS_GIST}catch{}
+const gistCache=new Map(); // Gist id -> latest fetched {etag,text,owner}
+let gistText=null,pendingGistText=null,gistPolling=false;
+let fileLoaded=false; // an imported file is on screen instead of a Gist
+let gistBusy="";      // id of the Gist being loaded
+let loadSeq=0;        // bumped by every switch/import so slower, older loads are dropped
 
 async function autoLoad(){
- if(await loadFromGist()){startGistPolling();return}
- await loadFromLocalFile();
+ const seq=loadSeq;
+ renderGistTabs();
+ let ok=await loadFromGist(seq);
+ if(!ok&&seq===loadSeq&&activeGist!==RATINGS_GIST){
+  const failed=activeGist.name;
+  activeGist=RATINGS_GIST;
+  ok=await loadFromGist(seq);
+  if(seq===loadSeq)setGistNote("Couldn't load "+failed+". Showing "+RATINGS_GIST.name+" instead.");
+ }
+ if(!ok&&seq===loadSeq)await loadFromLocalFile(seq);
  startGistPolling(); // keep checking: the Gist may come back and offer newer data
 }
 
 // Fetches the Gist file text. Sends If-None-Match when an ETag is known: GitHub answers 304
 // (which does not count against the unauthenticated API rate limit) if nothing changed.
 // Returns {changed:false} on 304, {changed:true,text} otherwise; throws on failure.
-async function fetchGistText(conditional){
- const headers={Accept:"application/vnd.github+json"};
- if(conditional&&gistEtag)headers["If-None-Match"]=gistEtag;
- const res=await fetch(`https://api.github.com/gists/${RATINGS_GIST.id}`,{cache:"no-store",headers});
+async function fetchGistText(gist,conditional){
+ const headers={Accept:"application/vnd.github+json"},cached=gistCache.get(gist.id);
+ if(conditional&&cached?.etag)headers["If-None-Match"]=cached.etag;
+ const res=await fetch(`https://api.github.com/gists/${gist.id}`,{cache:"no-store",headers});
  if(res.status===304)return{changed:false};
- if(!res.ok)throw new Error("HTTP "+res.status);
+ if(!res.ok)throw Object.assign(new Error("HTTP "+res.status),{status:res.status});
  const etag=res.headers.get("ETag");
- const gist=await res.json();
- const f=gist.files&&gist.files[RATINGS_GIST.file];
- if(!f)throw new Error(`"${RATINGS_GIST.file}" not found in gist`);
+ const data=await res.json(),files=data.files||{};
+ const f=files[RATINGS_GIST.file]||Object.values(files).find(x=>/\.json$/i.test(x?.filename||""));
+ if(!f)throw new Error("No ratings file found in gist");
  let text=f.content;
  if(f.truncated){
   // Gist API inlines file content up to 1MB; larger files need a second fetch of raw_url.
   const rawRes=await fetch(f.raw_url+(f.raw_url.includes("?")?"&":"?")+"_="+Date.now(),{cache:"no-store"});
-  if(!rawRes.ok)throw new Error("HTTP "+rawRes.status+" (raw)");
+  if(!rawRes.ok)throw Object.assign(new Error("HTTP "+rawRes.status+" (raw)"),{status:rawRes.status});
   text=await rawRes.text();
  }
- if(etag)gistEtag=etag;
+ gistCache.set(gist.id,{etag,text,owner:data.owner?.login||""});
  return{changed:true,text};
 }
-function applyGistText(text){
- rawTracks=parseRatings(JSON.parse(text));currentArtist="";currentAlbum=0;sourceName="Gist";
+function applyGistText(text,gist=activeGist){
+ const next=parseRatings(JSON.parse(text)); // throws before anything on screen changes
+ activeGist=gist;fileLoaded=false;
+ rawTracks=next;currentArtist="";currentAlbum=0;sourceName=gist===RATINGS_GIST?"Gist":gist.name;
  gistText=text;pendingGistText=null;
  applyData();showHome();
  setSource(sourceNote());
+ hideRefreshPrompt();renderGistTabs();
 }
-async function loadFromGist(){
- if(!RATINGS_GIST.id)return false;
+// Runs apply(), which lands on Home, then goes back to the page that was open.
+function applyKeepingPage(apply){
+ const page=PAGES.find(p=>!document.getElementById(p).classList.contains("hidden")),prevArtist=currentArtist;
+ apply();
+ if(page==="artistPage"){if(artists.has(prevArtist))showArtist(prevArtist)}
+ else if(page==="topPage")showTop();
+ else if(page==="recentPage")showRecent();
+ else if(page==="playlistsPage"||page==="playlistPage")showPlaylists();
+ else if(page==="requestPage")showRequest();
+}
+async function loadFromGist(seq){
  try{
-  const r=await fetchGistText(false);
+  const r=await fetchGistText(activeGist,false);
+  if(seq!==loadSeq)return false;
   applyGistText(r.text);
   return true;
  }catch(err){
@@ -1704,22 +1793,116 @@ async function loadFromGist(){
  }
 }
 
-// ---- Live update check (every 30s) + refresh prompt ----
+// ---- Gist tabs ----
+function gistErrorText(err){
+ if(err.status===404)return "No Gist found with that ID.";
+ if(err.status===403||err.status===429)return "GitHub's hourly request limit was reached. Try again later.";
+ if(err.status)return "GitHub returned an error ("+err.status+"). Try again later.";
+ if(err instanceof TypeError)return "Couldn't reach GitHub. Check your connection.";
+ return "That Gist has no ratings in it. Run a cloud sync in Star Ratings first.";
+}
+// Shows a Gist's ratings. Returns "" on success, an error message on failure, or null if a
+// newer switch or import replaced this one. On failure the current ratings stay on screen.
+async function switchGist(gist){
+ const seq=++loadSeq;
+ gistBusy=gist.id;setGistNote("");
+ try{
+  const cached=gistCache.get(gist.id);
+  if(!cached)await fetchGistText(gist,false);
+  if(seq!==loadSeq)return null;
+  const got=gistCache.get(gist.id);
+  if(!gist.name)gist.name=got.owner||"Gist "+gist.id.slice(0,6);
+  applyKeepingPage(()=>applyGistText(got.text,gist));
+  try{localStorage.setItem(ACTIVE_GIST_KEY,gist.id)}catch{}
+  if(cached)checkGistForUpdate();
+  return "";
+ }catch(err){
+  if(seq!==loadSeq)return null;
+  console.info("Could not switch Gist:",err);
+  gistCache.delete(gist.id); // fetch again on the next try
+  return gistErrorText(err);
+ }finally{
+  if(seq===loadSeq){gistBusy="";renderGistTabs()}
+ }
+}
+async function openGistTab(gist){
+ const error=await switchGist(gist);
+ if(error)setGistNote("Couldn't load "+gist.name+". "+error);
+}
+function setGistNote(text){gistNote.textContent=text;gistNote.hidden=!text;renderGistTabs()}
+function renderGistTabs(){
+ gistBar.hidden=!savedGists.length&&gistNote.hidden;
+ gistTabs.hidden=!savedGists.length;
+ gistTabs.innerHTML=[RATINGS_GIST,...savedGists].map(g=>
+  `<button type="button" class="gist-tab${g.id===gistBusy?" busy":""}" data-gist="${esc(g.id)}" aria-pressed="${!fileLoaded&&g.id===activeGist.id}" title="${esc(g.name)}">${esc(g.name)}</button>`).join("")+
+  '<button type="button" class="gist-tab" data-add aria-label="Add or remove Gists" title="Add or remove Gists">+</button>';
+ gistList.innerHTML=savedGists.map(g=>
+  `<li><div><strong>${esc(g.name)}</strong><span>${esc(g.id)}</span></div><button type="button" class="home-btn" data-remove="${esc(g.id)}" aria-label="Remove ${esc(g.name)}">Remove</button></li>`).join("");
+}
+gistTabs.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.hasAttribute("data-add")){openTutorial("gists");return}
+ const gist=[RATINGS_GIST,...savedGists].find(g=>g.id===b.dataset.gist);
+ if(gist&&!(gist===activeGist&&!fileLoaded&&!gistBusy))openGistTab(gist);
+});
+gistList.addEventListener("click",e=>{
+ const b=e.target.closest("[data-remove]");if(!b)return;
+ const id=b.dataset.remove;
+ savedGists=savedGists.filter(g=>g.id!==id);
+ gistCache.delete(id);saveGists();renderGistTabs();
+ if(activeGist.id===id){
+  if(fileLoaded){activeGist=RATINGS_GIST;gistText=pendingGistText=null;hideRefreshPrompt()}
+  else openGistTab(RATINGS_GIST);
+ }
+});
+// Accepts a bare ID or any gist.github.com / gist.githubusercontent.com / API link.
+function parseGistId(value){
+ value=value.trim();
+ if(/^[0-9a-f]{5,}$/i.test(value))return value.toLowerCase();
+ const m=value.match(/^(?:https?:\/\/)?(?:gist\.github\.com|gist\.githubusercontent\.com|api\.github\.com\/gists)\/(?:[^\/?#]+\/)?([0-9a-f]{5,})(?:[\/?#.]|$)/i);
+ return m?m[1].toLowerCase():"";
+}
+function setGistMsg(text){gistMsg.textContent=text;gistMsg.hidden=!text}
+gistForm.addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(gistSave.disabled)return;
+ const value=gistInput.value.trim(),name=gistName.value.trim(),id=parseGistId(value);
+ if(/^(gh[a-z]_|github_pat_)/i.test(value)){gistInput.value="";setGistMsg("That's a GitHub token, not a Gist ID. Keep it private and paste the Gist link instead.");return}
+ if(!id){setGistMsg("That doesn't look like a Gist link or ID.");return}
+ if(id===RATINGS_GIST.id){setGistMsg("That Gist is already the "+RATINGS_GIST.name+" tab.");return}
+ const known=savedGists.find(g=>g.id===id),gist=known||{id,name};
+ setGistMsg("");gistSave.disabled=true;gistSave.textContent="Checking…";
+ const error=await switchGist(gist); // only Gists that load get saved
+ gistSave.disabled=false;gistSave.textContent="Save Gist";
+ if(error===null)return;
+ if(error){setGistMsg(error);return}
+ if(known&&name)known.name=name;
+ if(!known)savedGists.push(gist);
+ const stored=saveGists();
+ if(sourceName!==gist.name){sourceName=gist.name;setSource(sourceNote())}
+ renderGistTabs();gistForm.reset();
+ if(stored)closeTutorial();
+ else setGistMsg("Loaded, but this browser blocked saving it, so the tab will be gone after a reload.");
+});
+
+// ---- Live update check (every 30s, for the open Gist only) + refresh prompt ----
 function startGistPolling(){
- if(gistPolling||!RATINGS_GIST.id)return;
+ if(gistPolling)return;
  gistPolling=true;
  setInterval(checkGistForUpdate,GIST_POLL_MS);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkGistForUpdate()});
 }
 async function checkGistForUpdate(){
- if(document.hidden)return; // don't poll from background tabs
+ if(document.hidden||gistBusy)return; // don't poll from background tabs or mid-switch
+ const gist=activeGist;
  try{
-  const r=await fetchGistText(true);
+  const r=await fetchGistText(gist,true);
+  if(gist!==activeGist||gistBusy)return; // switched tabs while this was loading
   if(!r.changed)return;
   if(r.text===gistText)return;      // same content as what's on screen
   if(r.text===pendingGistText)return; // already prompted for this version
   JSON.parse(r.text);               // ignore half-written / invalid content
-  if(gistText===null&&(sourceName===""||sourceName==="ratings-export.json")){
+  if(gistText===null&&!fileLoaded){
    // Page is showing the GitHub fallback (or nothing): the Gist is back, so switch to it.
    // (A manually imported file is never replaced silently - that goes through the prompt.)
    applyGistText(r.text);
@@ -1753,6 +1936,10 @@ function showRefreshPrompt(){
  clearTimeout(refreshTipTimer);
  refreshTipTimer=setTimeout(()=>{refreshTipPinned=false;setRefreshTip(false)},5000);
 }
+function hideRefreshPrompt(){
+ refreshBtn.hidden=true;
+ refreshTipPinned=false;clearTimeout(refreshTipTimer);setRefreshTip(false);
+}
 refreshBtn.addEventListener("mouseenter",()=>setRefreshTip(true));
 refreshBtn.addEventListener("focus",()=>setRefreshTip(true));
 refreshBtn.addEventListener("mouseleave",()=>{if(!refreshTipPinned)setRefreshTip(false)});
@@ -1762,32 +1949,26 @@ addEventListener("scroll",()=>{if(refreshTip.classList.contains("on"))placeRefre
 refreshBtn.addEventListener("click",()=>{
  if(pendingGistText===null){refreshBtn.hidden=true;setRefreshTip(false);return}
  refreshBtn.classList.add("busy");
- const onArtistPage=!document.getElementById("artistPage").classList.contains("hidden");
- const onTop=!document.getElementById("topPage").classList.contains("hidden");
- const onRecent=!document.getElementById("recentPage").classList.contains("hidden");
- const prevArtist=currentArtist;
  try{
-  applyGistText(pendingGistText);
-  if(onArtistPage&&prevArtist&&artists.has(prevArtist))showArtist(prevArtist); // stay where you were
-  else if(onTop)showTop();
-  else if(onRecent)showRecent();
-  refreshBtn.hidden=true;
-  refreshTipPinned=false;clearTimeout(refreshTipTimer);setRefreshTip(false);
+  applyKeepingPage(()=>applyGistText(pendingGistText));
  }catch(err){
   console.error("Refresh failed:",err);
   refreshBtn.classList.remove("busy");
  }
 });
-async function loadFromLocalFile(){
+async function loadFromLocalFile(seq){
  const FILE="ratings-export.json";
  try{
   // relative path + query string avoids stale cached copies
   const res=await fetch(FILE+"?v="+Date.now(),{cache:"no-store"});
   if(!res.ok)throw new Error("HTTP "+res.status);
-  rawTracks=parseRatings(await res.json());currentArtist="";currentAlbum=0;sourceName=FILE;
+  const data=await res.json();
+  if(seq!==loadSeq)return;
+  rawTracks=parseRatings(data);currentArtist="";currentAlbum=0;sourceName=FILE;
   applyData();showHome();
   setSource(sourceNote());
  }catch(err){
+  if(seq!==loadSeq)return;
   console.info("Could not load "+FILE+":",err);
   const why=location.protocol==="file:"?"blocked on file:// pages":err.message;
   rawTracks=[];tracks=[];sourceName="";currentArtist="";currentAlbum=0;
@@ -1811,8 +1992,10 @@ async function loadRatingsFile(file){
   currentArtist="";
   currentAlbum=0;
   sourceName=file.name;
+  loadSeq++;gistBusy="";fileLoaded=true; // cancels any Gist load still in flight
   applyData();
   showHome();
+  setGistNote("");
   setSource(sourceNote());
  }catch(err){
   console.error("Ratings JSON load failed:",err);
@@ -2188,36 +2371,41 @@ reqSortToggle.addEventListener("click",()=>{
  renderReqGrid();
 });
 
-/* ---- Tutorial: first-visit splash, reopened by shift-clicking the Load button ---- */
-const TUTORIAL_SEEN_KEY="musicTutorialSeen";
+/* ---- Load popup: opens on the first visit and from the load button. "Don't show this again"
+   sends plain clicks straight to the file picker; Shift-click always opens the popup. ---- */
+const TUTORIAL_SEEN_KEY="musicTutorialSeen",LOAD_POPUP_OFF_KEY="loadPopupOff";
 const tutorialEl=document.getElementById("tutorial");
-const tutSplash=document.getElementById("tutSplash");
-const tutSteps=document.getElementById("tutSteps");
+const TUT_PANES={splash:"tutSplash",steps:"tutSteps",gists:"tutGists"};
+try{tutSkip.checked=localStorage.getItem(LOAD_POPUP_OFF_KEY)==="1"}catch{}
+tutSkip.addEventListener("change",()=>{
+ try{if(tutSkip.checked)localStorage.setItem(LOAD_POPUP_OFF_KEY,"1");else localStorage.removeItem(LOAD_POPUP_OFF_KEY)}catch{}
+});
 function showTutorialPane(which){
- tutSplash.classList.toggle("hidden",which!=="splash");
- tutSteps.classList.toggle("hidden",which!=="steps");
+ for(const [k,id] of Object.entries(TUT_PANES))document.getElementById(id).classList.toggle("hidden",k!==which);
+ if(which==="gists"){setGistMsg("");gistInput.focus()}
 }
-function openTutorial(){
- showTutorialPane("splash");
+function openTutorial(pane="splash"){
  tutorialEl.classList.remove("hidden");
- document.getElementById("tutView").focus();
+ showTutorialPane(pane);
+ if(pane==="splash")document.getElementById("tutView").focus();
 }
 function closeTutorial(){
  tutorialEl.classList.add("hidden");
  try{localStorage.setItem(TUTORIAL_SEEN_KEY,"1")}catch{}
 }
-document.getElementById("tutUpload").addEventListener("click",()=>showTutorialPane("steps"));
-document.getElementById("tutBack").addEventListener("click",()=>showTutorialPane("splash"));
-document.getElementById("tutView").addEventListener("click",closeTutorial);
-document.getElementById("tutDone").addEventListener("click",closeTutorial);
-document.getElementById("tutClose").addEventListener("click",closeTutorial);
+for(const [id,pane] of [["tutUpload","steps"],["tutGist","gists"],["tutStepsGist","gists"],["tutBack","splash"],["gistBack","splash"]])
+ document.getElementById(id).addEventListener("click",()=>showTutorialPane(pane));
+for(const id of ["tutView","tutDone","tutClose","gistDone"])document.getElementById(id).addEventListener("click",closeTutorial);
+tutFile.addEventListener("click",()=>{closeTutorial();fileInput.click()});
+loadOptionsBtn.addEventListener("click",()=>openTutorial());
 tutorialEl.addEventListener("click",e=>{if(e.target===tutorialEl)closeTutorial()});
 document.addEventListener("keydown",e=>{
  if(e.key==="Escape"&&!tutorialEl.classList.contains("hidden"))closeTutorial();
 });
-// Shift-clicking the load button reopens the guide instead of the file picker
 fileLabel.addEventListener("click",e=>{
- if(!e.shiftKey)return;
+ if(e.target===fileInput)return; // the picker opening: the input sits inside this label
+ if(holdFired){holdFired=false;e.preventDefault();return} // a completed hold saved a stats card
+ if(tutSkip.checked&&!e.shiftKey)return;
  e.preventDefault();
  openTutorial();
 });
@@ -2227,18 +2415,12 @@ const HOLD_MS=600;
 let holdTimer=0,holdFired=false;
 function cancelHold(){clearTimeout(holdTimer);holdTimer=0}
 fileLabel.addEventListener("pointerdown",e=>{
- if(e.button!==0||e.shiftKey||!tracks.length)return;
  holdFired=false;
+ if(e.button!==0||e.shiftKey||!tracks.length)return;
  cancelHold();
  holdTimer=setTimeout(()=>{holdTimer=0;holdFired=true;saveStatsCard()},HOLD_MS);
 });
 ["pointerup","pointerleave","pointercancel"].forEach(t=>fileLabel.addEventListener(t,cancelHold));
-// a completed hold should not also open the file picker
-fileLabel.addEventListener("click",e=>{
- if(!holdFired)return;
- holdFired=false;
- e.preventDefault();
-});
 fileLabel.addEventListener("contextmenu",e=>{if(holdTimer||holdFired)e.preventDefault()});
 
 function drawStarRow(ctx,x,y,v,size){

@@ -32,6 +32,9 @@ A dashboard for songs rated in Spotify. A Spicetify extension (see the `spicetif
 1. **GitHub Gist (primary).** The page fetches the ratings file from a Gist and checks for updates every 30 seconds while the tab is open. When newer data appears, a Refresh button lets you load it without losing your place.
 2. **`ratings-export.json` (fallback).** Used when the Gist can't be reached.
 3. **Manual import.** Choose a JSON file or drag one onto the page. Imported data is never replaced automatically.
+4. **Saved Gists.** Visitors can add their own cloud sync Gists by link or ID. Each one gets a tab, and the last open tab loads on the next visit. The list is kept in the browser's local storage. No GitHub token is needed.
+
+The load button opens a popup with these options. "Don't show this again" makes a click go straight to the file picker, and Shift-click always opens the popup. "Load options" in the footer opens it too.
 
 The export is an array of rating groups from 0 to 5 in half-star steps. Each group lists its tracks with Spotify URIs, artist, album, and optional release date. Rated playlists go in a top-level `playlists` array.
 
@@ -49,7 +52,7 @@ The export is an array of rating groups from 0 to 5 in half-star steps. Each gro
 
 Near the top of the script in `crate.html`, set:
 
-- `RATINGS_GIST`: the Gist ID and filename.
+- `RATINGS_GIST`: the built-in Gist's ID, filename, and tab name.
 - `GOOGLE_FORM`: the form URL and the entry ID for the link field.
 - `GOOGLE_SHEET`: the Sheet ID and tab ID. The Sheet must be shared as "Anyone with the link can view."
 
