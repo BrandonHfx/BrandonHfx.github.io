@@ -34,7 +34,9 @@ A dashboard for songs rated in Spotify. A Spicetify extension (see the `spicetif
 3. **Manual import.** Choose a JSON file or drag one onto the page. Imported data is never replaced automatically.
 4. **Saved Gists.** Visitors can add their own cloud sync Gists by link or ID. Each one gets a tab, and the last open tab loads on the next visit. The list is kept in the browser's local storage. No GitHub token is needed.
 
-The load button opens a popup with these options. "Don't show this again" makes a click go straight to the file picker, and Shift-click always opens the popup. "Load options" in the footer opens it too.
+The **+** tab opens a popup for adding a Gist, loading a file, or reading the setup guide. "Save a stats card" in the footer downloads a PNG summary.
+
+Navigation is a slim icon rail on the left that expands on hover. Phones get a bottom bar instead.
 
 The export is an array of rating groups from 0 to 5 in half-star steps. Each group lists its tracks with Spotify URIs, artist, album, and optional release date. Rated playlists go in a top-level `playlists` array.
 
